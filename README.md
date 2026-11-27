@@ -76,45 +76,6 @@ theorem parallel_happy_edge_conjecture_false :
 
 ---
 
-## Repository Structure
-
-```text
-.
-├── README.md                  # Project overview & reproduction guide
-├── reproduce.sh               # One-command 3-pillar verification script (--fast, --build-tools)
-├── brief.md                   # Original project brief & mathematical problem specification
-├── LAB_LOG.md                 # Complete chronological research & benchmark log (Phases 0–4)
-├── lean-cert/                 # Self-contained, Mathlib-free Lean 4 (v4.30.0) kernel proof
-│   ├── lean-toolchain
-│   ├── lakefile.toml
-│   ├── ParallelHappyEdge/
-│   │   ├── Geom.lean          # Exact Int orient2d, general position, empty convex quad, Triangulation
-│   │   ├── Flip.lean          # ValidParallelFlip (with F = []), paths & suffix no-op padding
-│   │   ├── Soundness.lean     # Minimal Certification CNF & one-way soundness theorem
-│   │   ├── KernelLRAT.lean    # Zero-trust binary-trie pure-RUP kernel checker (decide +kernel)
-│   │   └── Counterexample.lean# Final theorem parallel_happy_edge_conjecture_false
-│   └── certs/witness_minimized_trimmed.lrat
-├── rust-hunter/               # High-speed Rust SAT search, minimization, all-pairs BFS & cert export
-│   ├── Cargo.toml, build.rs, csrc/cadical_shim.cpp
-│   └── src/{geom,flip,cnf,solver,search,minimize,allpairs,eshc,main}.rs
-├── py-lab/                    # Independent exact-int Python verifier, Half-Zipper generator & plotter
-│   ├── pyproject.toml, uv.lock
-│   ├── verify_independent.py  # From-scratch PySAT + exact-int geometry verifier
-│   ├── test_verify.py         # Unit & BFS-vs-PySAT cross-check test suite
-│   ├── seeds.py, test_zipper_ce.py, zipper_scaling_probe.py
-│   └── plot_witness.py        # Headless Agg SVG/PNG/PDF step-by-step witness renderer
-├── artifacts/                 # Champion witness, certs, scaling family, figures & theory memos
-│   ├── witness_minimized.{json,cert.cnf,map.json,trimmed.lrat,steps.svg,steps.png}
-│   ├── witness_zipper_clean_k6_n16.json, witness_zipper_clean_k8_n20.json
-│   ├── witness_zipper_clean_k6_steps.{svg,png}, zipper_scaling_table.json
-│   └── {theory_notes,ell5_analysis,ell6_blueprint,conflict_serialization,theorem_d_and_earclip,eshc_projection_study,eshc_proof_or_break}.md
-└── paper/                     # arXiv cs.CG / EuroCG / CCCG LaTeX manuscript & vector PDF figures
-    ├── main.tex, references.bib, main.pdf
-    └── figures/{fig_champion_steps,fig_half_zipper_mechanism,fig_scaling_plot}.pdf
-```
-
----
-
 ## Prerequisites & One-Command Reproduction
 
 ### Prerequisites
@@ -186,9 +147,16 @@ If you use this counterexample, infinite family, Lean 4 formalization, or verifi
 
 ## Author & Contact
 
-- **Jakub Pacocha** — Independent Researcher
+- **Jakub Pacocha** - Independent Researcher
 - **ORCID:** [https://orcid.org/0000-0003-2514-2139](https://orcid.org/0000-0003-2514-2139)
 - **arXiv:** `JPacocha`
 - **Email:** <pacochp@gmail.com>
 - **Website:** [https://www.jakubpacocha.com/](https://www.jakubpacocha.com/)
 - **Repository:** [https://github.com/JPacoch/parallel-flip-happy-edge](https://github.com/JPacoch/parallel-flip-happy-edge)
+
+---
+
+## License
+
+- **Code, verification tools, and Lean 4 formalization:** [MIT License](LICENSE) (`Copyright (c) 2026 Jakub Pacocha`).
+- **Manuscript (`paper/`):** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

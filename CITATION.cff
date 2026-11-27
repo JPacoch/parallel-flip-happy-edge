@@ -11,6 +11,7 @@ authors:
     website: "https://www.jakubpacocha.com/"
 repository-code: "https://github.com/JPacoch/parallel-flip-happy-edge"
 url: "https://www.jakubpacocha.com/"
+license: MIT
 date-released: 2026-11-27
 abstract: >-
   Disproof of Conjecture 3 (the Parallel-Flip Happy Edge Conjecture for Planar
