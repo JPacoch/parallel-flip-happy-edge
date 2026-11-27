@@ -49,29 +49,41 @@ banner() {
 }
 
 # ----------------------------------------------------------------------
-# Optional: Build CaDiCaL 3.1.0 & lrat-trim into ./tools/
+# Optional: Build pinned CaDiCaL 3.1.0 & lrat-trim into ./tools/
 # ----------------------------------------------------------------------
+CADICAL_COMMIT="e4d9bd93af444c6575a908a24da2c4130cb2a1c7"
+LRAT_TRIM_COMMIT="423194927df747528d5b7364806b5b77b2660c12"
+
+clone_pinned() {
+  local repo_url="$1" dest="$2" commit="$3"
+  if [[ ! -d "$dest/.git" ]]; then
+    mkdir -p "$dest"
+    git -C "$dest" init -q
+    git -C "$dest" remote add origin "$repo_url"
+  fi
+  if [[ "$(git -C "$dest" rev-parse HEAD 2>/dev/null || true)" != "$commit" ]]; then
+    git -C "$dest" fetch --depth 1 origin "$commit"
+    git -C "$dest" checkout -q --detach "$commit"
+  fi
+}
+
 if [[ "$BUILD_TOOLS" -eq 1 ]]; then
-  banner "Setup: Building CaDiCaL & lrat-trim into ./tools/ (-j${THREADS})"
+  banner "Setup: Building pinned CaDiCaL & lrat-trim into ./tools/ (-j${THREADS})"
   mkdir -p tools/bin
   if [[ ! -f tools/cadical/build/libcadical.a || ! -x tools/cadical/build/cadical ]]; then
-    if [[ ! -d tools/cadical/.git ]]; then
-      git clone --depth 1 https://github.com/arminbiere/cadical.git tools/cadical
-    fi
+    clone_pinned "https://github.com/arminbiere/cadical.git" "tools/cadical" "$CADICAL_COMMIT"
     (cd tools/cadical && ./configure && make -j"$THREADS")
   fi
   ln -sf ../cadical/build/cadical tools/bin/cadical
 
   if [[ ! -x tools/lrat-trim/lrat-trim ]]; then
-    if [[ ! -d tools/lrat-trim/.git ]]; then
-      git clone --depth 1 https://github.com/arminbiere/lrat-trim.git tools/lrat-trim
-    fi
+    clone_pinned "https://github.com/arminbiere/lrat-trim.git" "tools/lrat-trim" "$LRAT_TRIM_COMMIT"
     (cd tools/lrat-trim && ./configure && make -j"$THREADS")
   fi
   ln -sf ../lrat-trim/lrat-trim tools/bin/lrat-trim
 
-  echo "CaDiCaL:   $(./tools/bin/cadical --version)"
-  echo "lrat-trim: $(./tools/bin/lrat-trim --version)"
+  echo "CaDiCaL:   $(./tools/bin/cadical --version) ($(git -C tools/cadical rev-parse --short HEAD))"
+  echo "lrat-trim: $(./tools/bin/lrat-trim --version) ($(git -C tools/lrat-trim rev-parse --short HEAD))"
 fi
 
 # ----------------------------------------------------------------------
