@@ -1,0 +1,98 @@
+[
+  {
+    "k": 5,
+    "n": 14,
+    "h": 6,
+    "m": 2,
+    "d_free": 10,
+    "d_happy": 10,
+    "gap": 0,
+    "interior_happy": 17,
+    "broken_happy": [
+      [
+        0,
+        6
+      ]
+    ]
+  },
+  {
+    "k": 6,
+    "n": 16,
+    "h": 6,
+    "m": 3,
+    "d_free": 11,
+    "d_happy": 12,
+    "gap": 1,
+    "interior_happy": 21,
+    "broken_happy": [
+      [
+        0,
+        7
+      ]
+    ]
+  },
+  {
+    "k": 7,
+    "n": 18,
+    "h": 6,
+    "m": 3,
+    "d_free": 13,
+    "d_happy": 14,
+    "gap": 1,
+    "interior_happy": 25,
+    "broken_happy": [
+      [
+        0,
+        8
+      ]
+    ]
+  },
+  {
+    "k": 8,
+    "n": 20,
+    "h": 6,
+    "m": 4,
+    "d_free": 14,
+    "d_happy": 16,
+    "gap": 2,
+    "interior_happy": 29,
+    "broken_happy": [
+      [
+        0,
+        9
+      ]
+    ]
+  },
+  {
+    "k": 9,
+    "n": 22,
+    "h": 6,
+    "m": 4,
+    "d_free": 16,
+    "d_happy": 18,
+    "gap": 2,
+    "interior_happy": 33,
+    "broken_happy": [
+      [
+        0,
+        10
+      ]
+    ]
+  },
+  {
+    "k": 10,
+    "n": 24,
+    "h": 6,
+    "m": 5,
+    "d_free": 17,
+    "d_happy": 20,
+    "gap": 3,
+    "interior_happy": 37,
+    "broken_happy": [
+      [
+        0,
+        11
+      ]
+    ]
+  }
+]

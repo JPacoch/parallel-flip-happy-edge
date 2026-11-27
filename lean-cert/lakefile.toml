@@ -1,0 +1,10 @@
+name = "parallel-happy-edge"
+version = "0.1.0"
+defaultTargets = ["ParallelHappyEdge"]
+
+[[require]]
+name = "LRATCatcher"
+git = "https://github.com/leansolving/lrat-catcher.git"
+
+[[lean_lib]]
+name = "ParallelHappyEdge"

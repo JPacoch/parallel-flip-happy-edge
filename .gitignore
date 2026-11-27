@@ -1,0 +1,57 @@
+# ==============================================================================
+# Build outputs, virtual environments, caches & local tool builds
+# ==============================================================================
+rust-hunter/target/
+
+py-lab/.venv/
+**/__pycache__/
+*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+
+lean-cert/.lake/
+
+tools/
+
+# ==============================================================================
+# Scratch, temporary, OS & editor files
+# ==============================================================================
+scratch/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+*.tmp
+
+# ==============================================================================
+# Superseded Lean smoke-test certs (not imported by Counterexample.lean)
+# (lean-cert/certs/witness_minimized_trimmed.lrat remains tracked)
+# ==============================================================================
+lean-cert/certs/smoke*
+
+# ==============================================================================
+# Intermediate / exploratory campaign artifacts (kept on disk, excluded from git)
+# Final champion witness, clean Half-Zipper family, plots & theory memos stay tracked.
+# ==============================================================================
+artifacts/near_misses_*.json
+artifacts/gate1_cases.json
+artifacts/seeds_*.json
+artifacts/c5*_summary.json
+artifacts/c6_eshc_summary.json
+artifacts/eshc_ce_*.json
+artifacts/sample_*
+artifacts/pilot_top_*
+artifacts/witness_raw_*
+artifacts/witness_zipper_smallest_*
+artifacts/witness_minimized_cert.lrat
+artifacts/plot_*
+
+# ==============================================================================
+# Optional: exploratory Phase 2 campaign probe scripts in py-lab/
+# Core pipeline scripts stay tracked: verify_independent.py, test_verify.py,
+# seeds.py, plot_witness.py, test_zipper_ce.py, zipper_scaling_probe.py.
+# Comment out any line below if you also want to archive the exploratory probes.
+# ==============================================================================
+

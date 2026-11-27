@@ -1,0 +1,14 @@
+[project]
+name = "py-lab"
+version = "0.1.0"
+description = "Independent Python verification lab, geometric seed generators, and visualizer for the Parallel-Flip Happy Edge Conjecture"
+requires-python = ">=3.11"
+dependencies = [
+    "python-sat>=1.8.dev13",
+    "matplotlib>=3.9",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
