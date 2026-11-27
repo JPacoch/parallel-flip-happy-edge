@@ -164,6 +164,12 @@ cd lean-cert && lake build
 
 ---
 
+## AI-Assisted Workflow Disclosure
+
+The search pipeline, geometric analysis, software implementation, and manuscript drafting in this project were carried out in an AI-assisted workflow with **Gemini 4 Neon**. Importantly, the mathematical validity of the disproof of Conjecture 3 does **not** rely on trusting the AI or the search heuristics: the minimal $14$-point counterexample and its lower bound are independently verified inside the **Lean 4 kernel** (`v4.30.0`, Mathlib-free, zero `sorry`, zero `native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]` only) and 3-way cross-checked across independent Rust, Python/PySAT, and CaDiCaL 3.1.0 LRAT / `lrat-trim` verifiers (`./reproduce.sh`).
+
+---
+
 ## Citation
 
 If you use this counterexample, infinite family, Lean 4 formalization, or verification tools in your research, please cite:

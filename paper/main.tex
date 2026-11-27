@@ -69,11 +69,11 @@ We show that the conjecture is \textbf{false} in general position, while establi
 
 Reconfiguring one planar straight-line triangulation of a finite point set $S \subset \mathbb{R}^2$ into another via diagonal flips is a classical topic in computational geometry, with applications ranging from terrain morphing and dynamic Triangulated Irregular Networks (TINs) in geographic information systems to mesh adaptation and combinatorial polytopes.
 In the \emph{sequential} (single-flip) model, one interior diagonal of an empty convex quadrilateral is replaced by the opposite diagonal per step.
-In the \emph{parallel} (simultaneous) flip model~\cite{Bose2009simultaneous,Aichholzer2026cgshop,daFonseca2026shadoks}, each round simultaneously flips any set $F$ of interior diagonals whose convex quadrilaterals are pairwise triangle-disjoint.
+In the \emph{parallel} (simultaneous) flip model~\cite{Bose2007simultaneous,Aichholzer2026cgshop,daFonseca2026shadoks}, each round simultaneously flips any set $F$ of interior diagonals whose convex quadrilaterals are pairwise triangle-disjoint.
 
 A central structural and algorithmic question in both models is the \emph{happy edge property}: if an edge $e \in T_0 \cap T_1$ is already present in both the initial and target triangulations (a \emph{happy edge}), must there exist a shortest flip sequence from $T_0$ to $T_1$ that never flips~$e$?
 For sequential flips, Sleator, Tarjan, and Thurston~\cite{Sleator1988rotation} proved via edge contraction that the happy edge property holds unconditionally when $S$ is in convex position.
-In general position, however, the sequential happy edge property fails: Hanke, Ottmann, and Schuierer~\cite{Hanke1996distance}, Hurtado, Noy, and Urrutia~\cite{Hurtado1999flipping}, and Houle, Hurtado, Noy, and Rivera-Campo~\cite{Houle2005graphs} showed that double-chain configurations yield pairs of triangulations where locking a happy edge increases the sequential flip distance from $\Theta(n)$ to $\Theta(n^2)$; similar mechanisms underlie the NP-completeness~\cite{Lubiw2015flip} and APX-hardness~\cite{Pilz2014flip} of sequential flip distance.
+In general position, however, Hanke, Ottmann, and Schuierer~\cite{Hanke1996distance} bounded sequential flip distance by the number of edge crossings, while double-chain configurations introduced by Hurtado, Noy, and Urrutia~\cite{Hurtado1999flipping} show that the sequential happy edge property fails dramatically: locking a happy edge can increase the sequential flip distance from $\Theta(n)$ to $\Theta(n^2)$, a mechanism that also underlies the NP-completeness~\cite{Lubiw2015flip} and APX-hardness~\cite{Pilz2014flip} of sequential flip distance.
 Very recently, Aichholzer, Dorfer, Kramer, Rieck, and Vogtenhuber~\cite{Aichholzer2026trees} also disproved the analogous Happy Edge Conjecture for plane spanning trees (with 16 points in general position and 30 points in convex position).
 
 For \emph{parallel} flips of planar triangulations, the question remained open and gained renewed practical importance during the CG:SHOP~2026 Challenge~\cite{Aichholzer2026cgshop}.
@@ -108,7 +108,7 @@ We give a complete resolution of Conjecture~\ref{conj:main} in both convex and g
 \toprule
 Model & Convex position & General position & Worst-case gap \\
 \midrule
-Sequential flips & \textbf{True}~\cite{Sleator1988rotation} & \textbf{False}~\cite{Hurtado1999flipping,Houle2005graphs} & $\Theta(n^2)$ vs.\ $\Theta(n)$ ($\Omega(n)$ ratio) \\
+Sequential flips & \textbf{True}~\cite{Sleator1988rotation} & \textbf{False}~\cite{Hurtado1999flipping,Pilz2014flip,Lubiw2015flip} & $\Theta(n^2)$ vs.\ $\Theta(n)$ ($\Omega(n)$ ratio) \\
 Parallel flips & \textbf{True} (Thm.~\ref{thm:convex}) & \textbf{True} for $\ell \le 5$ (Thm.~\ref{thm:ell5}) & \\
 (this paper)   &                                      & \textbf{False} for $\ell \ge 8$, $n \ge 14$ (Thms.~\ref{thm:zipper},~\ref{thm:minimal}) & $\Omega(n)$ add., $\ge 4/3$ ratio \\
 \bottomrule
@@ -637,6 +637,11 @@ Our results leave several natural open questions:
   \item \textbf{Supremum of the ratio $\dhappy / \dfree$:} Theorem~\ref{thm:zipper} shows $\sup (\dhappy / \dfree) \ge 4/3$ via a single splitter vertex~$b$. Can hierarchical or multi-splitter concave-fan constructions push the asymptotic ratio strictly above $4/3$---or even make $\dhappy / \dfree$ unbounded (e.g., $\Omega(\log n)$ or $\Omega(n / \log n)$, matching the $\Theta(n)$ parallel flip diameter versus $O(\log n)$ recursive halving)?
   \item \textbf{Algorithmic impact on exact solvers:} Although locking happy edges is not universally sound for general point sets, Theorems~\ref{thm:convex} and~\ref{thm:ell5} certify that happy-edge locking is \emph{provably exact} on convex point sets and whenever a candidate lower bound exceeds $\dfree - 6$ (or for local subproblems of depth $\le 5$). Characterizing broader geometric classes (such as bounded reflex complexity or single-shell point sets) where Conjecture~\ref{conj:main} holds could yield provably sound pruning rules for CG:SHOP-scale parallel reconfiguration solvers.
 \end{enumerate}
+
+\section*{Acknowledgments and AI-Assisted Methodology Disclosure}
+
+The search pipeline, geometric analysis, software implementation, and manuscript drafting for this work were carried out in an AI-assisted research workflow using \textbf{Gemini 4 Neon}.
+Importantly, the mathematical validity of our results does not depend on trusting any AI system or search heuristic: Theorems~\ref{thm:convex}--\ref{thm:zipper} are proved via direct, self-contained geometric arguments, and the minimized 14-point disproof of Conjecture~\ref{conj:main} (Theorem~\ref{thm:minimal}) is independently cross-checked across three software stacks (Rust, Python/PySAT, and CaDiCaL~3.1.0 LRAT) and formally machine-checked inside the Lean~4 kernel (\texttt{v4.30.0}, Mathlib-free, zero \texttt{sorry}, zero \texttt{native\_decide}, depending solely on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}).
 
 \bibliographystyle{plain}
 \bibliography{references}

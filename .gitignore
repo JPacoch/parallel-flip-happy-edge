@@ -70,3 +70,4 @@ paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
 paper/figures/*.png
+paper/arxiv_submission.tar.gz
