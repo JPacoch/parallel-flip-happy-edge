@@ -2,11 +2,16 @@
 name = "py-lab"
 version = "0.1.0"
 description = "Independent Python verification lab, geometric seed generators, and visualizer for the Parallel-Flip Happy Edge Conjecture"
+authors = [{ name = "Jakub Pacocha", email = "pacochp@gmail.com" }]
 requires-python = ">=3.11"
 dependencies = [
     "python-sat>=1.8.dev13",
     "matplotlib>=3.9",
 ]
+
+[project.urls]
+Homepage = "https://www.jakubpacocha.com/"
+Repository = "https://github.com/JPacoch/parallel-flip-happy-edge"
 
 [dependency-groups]
 dev = [

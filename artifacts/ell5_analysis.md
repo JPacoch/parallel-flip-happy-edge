@@ -1,6 +1,6 @@
 # Rigorous Analysis of $\ell = 5$ (Proof of Theorem C) & Escape Blueprint for $\ell \ge 6$
 
-*Author: `verifier` — Exhaustive crossing-sleeve analysis & constructive stress-test verification*
+*Author: `verifier` - Exhaustive crossing-sleeve analysis & constructive stress-test verification*
 
 ## 1. Main Theorem (Sharpens Search Threshold to $\ell^* \ge 6$)
 
@@ -12,7 +12,7 @@
    - Strictly non-convex point set ($h < n$, Theorem A), **AND**
    - **$\ell^* = d_p^{\text{free}}(T_0, T_\ell) \ge 6$** (hence **$d_p^{\text{happy}}(T_0, T_\ell) \ge 7$**), **AND**
    - At least one essential broken happy edge $h \in T_0 \cap T_{\ell^*}$ remains absent for **$\ge 5$ consecutive intermediate triangulations** (e.g., $T_1, T_2, T_3, T_4, T_5$ at $\ell^* = 6$).
-2. In Campaign 1A (#25), `216,857` of `279,264` (`77.7%`) checked instances with $\ell^* \ge 5$ had $\ell^* = 5$ — all mathematically guaranteed to have `d_p^happy == 5`. Raising the filter to **`ell* >= 6`** and **`consec >= 5`** gives an immediate **~4x speedup** in high-throughput sweeps and `construct` synthesis.
+2. In Campaign 1A (#25), `216,857` of `279,264` (`77.7%`) checked instances with $\ell^* \ge 5$ had $\ell^* = 5$ - all mathematically guaranteed to have `d_p^happy == 5`. Raising the filter to **`ell* >= 6`** and **`consec >= 5`** gives an immediate **~4x speedup** in high-throughput sweeps and `construct` synthesis.
 3. **Constructive Stress-Test Verification:** We implemented the complete constructive repair algorithm from the proof below in Python and stress-tested it on **169** PySAT-forced 4-step-absent $\ell = 5$ paths across random non-convex $n = 7..12$ point sets (including explicitly forcing $ab \neq cd$, all nontrivial profiles `A2b`, `B3`, `rev(B3)`, `C1`, `C3`, and multi-happy simultaneous breaks). Every single path repaired cleanly to a valid happy-preserving length-5 path with **0 failures** and **0 newly broken happy edges**.
 
 ---
@@ -80,14 +80,14 @@ WLOG $F_1: ua \to bx$, so $C_2 = (bx, ab)$ ($d_{\text{swap}} = 0$). To achieve $
   - Check the left pentagon $(u, v, a, z, x)$: all 5 CCW boundary turns are strictly positive (`(x,u,v)>0` by Crossing Lemma on $F_1$, `(u,v,a)>0` from $F_0$, `(v,a,z)>0` from $F_3$'s $(z,b,v,a)$, `(a,z,x)>0` from $F_2$'s $(b,a,z,x)$, `(z,x,u)>0` from $F_3$'s $(u,b,z,x)$), and $x, z, a$ are angularly ordered from $b$ across $uv$, so $(u, v, a, z, x)$ is a **simple strictly convex empty pentagon** ($\triangle uva \in T_0, \triangle uax \in T_1, \triangle xaz \in T_2$ all empty).
   - **Repair:** $F'_0 = F_0 \setminus \{uv\to ab\}$, $F'_1 = (F_1 \setminus \{ua\to bx\}) \cup \{ua\to vx\}$, $F'_2 = (F_2 \setminus \{ax\to bz\}) \cup \{ax\to vz\}$, $F'_3 = (F_3 \setminus \{bx\to uz, ab\to vz\}) \cup \{vx\to uz\}$, $F'_4 = F_4 \setminus \{bz\to uv\}$.
   - Note: $vx$ is crossed by $ua \in T_0$ and by $uz \in T_5$, so $vx \notin T_0 \cup T_5$ (never happy!); all other flipped-out edges ($ua, ax$) were already flipped out. Both $\triangle vaz$ and $\triangle uxz$ are identical in $T'_4$ and $T_4$, so $T'_5 = T_5$.
-- **Profile $(3, 2)$:** Exact time-reversal of $(2, 3)$ (flipped-out edges in time-reversed B3 are $uz, vz$ — already flipped in $F_1$ — and $vx \notin T_0 \cup T_5$).
+- **Profile $(3, 2)$:** Exact time-reversal of $(2, 3)$ (flipped-out edges in time-reversed B3 are $uz, vz$ - already flipped in $F_1$ - and $vx \notin T_0 \cup T_5$).
 
 ### Profile C: $(\chi_2, \chi_3) = (3, 3)$
 In $F_1$, $b_1 = 2$ gives either **C-Fan** ($ua \to bx, va \to by$; $C_2 = (bx, ab, by)$) or **C-ZigZag** ($ua \to bx, vb \to ay$; $C_2 = (bx, ab, ay)$). In $F_2$, $\chi_3 = 3 - d_{\text{drop}} + b_2 = 3 \implies d_{\text{drop}} = b_2$ with $3 d_{\text{drop}} + 2 d_{\text{swap}} \le 4$:
 - **C1 ($d_{\text{drop}} = b_2 = d_{\text{swap}} = 0$):** Sleeve untouched in $F_2$; $F_3$ must flip $\{e_1, e_3\}$ straight back to $F_1$'s boundary edges and $F_4$ flips $ab \to uv$. Delete all 6 flips.
 - **C2 ($d_{\text{drop}} = 1, b_2 = 1, d_{\text{swap}} = 0$):**
   - If $e_1$ or $e_3$ flips in $F_2$, it cancels $F_1$ (reducing to Profile B).
-  - Otherwise $ab \to xy$ flips with $d_{\text{drop}} = 1$ (only possible in C-Fan) AND $b_2 = 1$ on $\triangle_0$ or $\triangle_3$ creates $e'_1$ (or $e'_3$), which $F_3$ (dropping $\chi: 3 \to 1$) MUST immediately flip straight back — length-2 cancellation reducing to Profile $(3, 2)$!
+  - Otherwise $ab \to xy$ flips with $d_{\text{drop}} = 1$ (only possible in C-Fan) AND $b_2 = 1$ on $\triangle_0$ or $\triangle_3$ creates $e'_1$ (or $e'_3$), which $F_3$ (dropping $\chi: 3 \to 1$) MUST immediately flip straight back - length-2 cancellation reducing to Profile $(3, 2)$!
 - **C3 ($d_{\text{drop}} = b_2 = 0, d_{\text{swap}} = 1$, only possible in C-ZigZag):**
   - $F_0: uv \to ab$, $F_1: \{ua \to bx, vb \to ay\}$, $F_2: ab \to xy$ on $(x,b,y,a)$, $F_3: \{bx \to uy, ay \to vx\}$, $F_4: xy \to uv$ on $(u,y,v,x)$.
   - Left quad $(u,v,a,x)$ is CCW convex & empty (`(u,v,a)>0` from $F_0$, `(v,a,x)>0` from $F_3$'s $(v,a,x,y)$, `(a,x,u)>0` from $F_1$, `(x,u,v)>0` from $F_4$; $\triangle uva \in T_0, \triangle uax \in T_1$).

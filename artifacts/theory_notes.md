@@ -1,6 +1,6 @@
 # Mathematical Analysis & Gadget Theory for Conjecture 3 (Parallel-Flip Happy Edge Conjecture)
 
-*Author: `verifier` — Paper analysis & exact PySAT pilot probes (Stage 2 Theory Memo)*
+*Author: `verifier` - Paper analysis & exact PySAT pilot probes (Stage 2 Theory Memo)*
 
 ## 1. Executive Summary (Immediate Impact on Search Strategy)
 
@@ -85,7 +85,7 @@ We reconstructed and tested the classic **Hurtado–Noy–Urrutia (1999) / Lubiw
   - **Parallel-flip distance** is exactly **$2m - 3$** (linear!), because unit squares flip in parallel along anti-diagonals $d = 1, \dots, 2m - 3$. Verified empirically: $m = 3, 4, 5, 6 \implies d_p^{\text{happy}} = 3, 5, 7, 9$.
 - **Why parallel flips neutralize the single-flip bypass:**
   - At $m = 6$, $C(U, L) \cup \{p\}$ is already a genuine **single-flip** happy-edge counterexample ($4m - 4 = 20$ flips via $p$ vs $(m-1)^2 = 25$ flips inside).
-  - Under **parallel** flips, however, a single bypass vertex $p$ can only sweep across the reflex fan $l_0 u_1, \dots, l_0 u_{m-1}$ at **speed 1 edge/round** (because $U$ is concave toward $l_0$, no non-adjacent vertices of $U$ see each other inside the fan). Thus the bypass takes $\ge 2m - 3$ parallel rounds—tying rather than beating the channel!
+  - Under **parallel** flips, however, a single bypass vertex $p$ can only sweep across the reflex fan $l_0 u_1, \dots, l_0 u_{m-1}$ at **speed 1 edge/round** (because $U$ is concave toward $l_0$, no non-adjacent vertices of $U$ see each other inside the fan). Thus the bypass takes $\ge 2m - 3$ parallel rounds-tying rather than beating the channel!
   - **Important near-miss observation:** On `m = 4, 5, 6` with both $p$ and $q$, CaDiCaL's unconstrained optimal solution ALREADY breaks the happy edge $(u_{m-1}, l_{m-1})$ for 1–3 rounds while tying $2m - 3$, confirming the double-chain sits at the threshold.
 
 ---

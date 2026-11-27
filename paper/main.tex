@@ -1,0 +1,644 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black,
+  pdftitle={Disproving the Parallel-Flip Happy Edge Conjecture for Planar Triangulations},
+  pdfauthor={Jakub Pacocha}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\orient}{\operatorname{orient2d}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\dfree}{d_p^{\mathrm{free}}}
+\newcommand{\dhappy}{d_p^{\mathrm{happy}}}
+\newcommand{\degint}{\deg_{\mathrm{int}}}
+\newcommand{\tri}{\triangle}
+
+\title{Disproving the Parallel-Flip Happy Edge Conjecture\\for Planar Triangulations}
+
+\author{
+  Jakub Pacocha\thanks{Email: \href{mailto:pacochp@gmail.com}{\texttt{pacochp@gmail.com}}; website: \url{https://www.jakubpacocha.com/}. Code, witness data, and Lean~4 certificates are publicly available at \url{https://github.com/JPacoch/parallel-flip-happy-edge}.} \\
+  \small Independent Researcher \\
+  \small ORCID: \href{https://orcid.org/0000-0003-2514-2139}{\texttt{0000-0003-2514-2139}}
+}
+
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve the \emph{Parallel-Flip Happy Edge Conjecture} for planar triangulations (Conjecture~3 of da Fonseca, Feschet, and Gerard, SoCG~2026), which asks whether every pair of triangulations $T_0, T_1$ of a finite point set $S \subset \mathbb{R}^2$ in general position admits a shortest parallel flip sequence that preserves every shared (``happy'') edge $e \in T_0 \cap T_1$.
+We show that the conjecture is \textbf{false} in general position, while establishing sharp positive boundaries where it holds:
+\begin{enumerate}
+  \item \textbf{Positive regimes:} The conjecture holds unconditionally for all point sets in \emph{convex position} (Theorem~\ref{thm:convex}), and for all point sets in general position whenever the unconstrained parallel flip distance satisfies $\dfree(T_0, T_1) \le 5$ (Theorem~\ref{thm:ell5}).
+  \item \textbf{Unbounded linear gap and $4/3$ ratio:} For every integer $k \ge 6$, we construct an explicit \emph{Double-Concave-Fan Half-Zipper} instance on $n = 2k + 4$ points in general position satisfying
+  \[
+    \dfree(T_0, T_1) \le \lceil 3k/2 \rceil + 2 \;<\; 2k = \dhappy(T_0, T_1),
+  \]
+  achieved by temporarily breaking only a \emph{single} happy edge (Theorem~\ref{thm:zipper}). This yields an unbounded additive separation $\dhappy - \dfree \ge \lfloor k/2 \rfloor - 2 = \Omega(n)$ and an asymptotic multiplicative ratio $\dhappy / \dfree \to 4/3$.
+  \item \textbf{Minimized 14-point witness and Lean~4 kernel proof:} By compressing the Half-Zipper mechanism, we obtain a 14-point integer counterexample in $[0,90]\times[0,82]$ with $\dfree(T_0, T_1) = 8 < 9 = \dhappy(T_0, T_1)$ (Theorem~\ref{thm:minimal}). We verify this witness via three independent engines and provide a self-contained, Mathlib-free \textbf{Lean~4} proof checked entirely inside Lean's kernel (zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms only), combining direct kernel reflection for the 8-round path with a binary-trie pure-RUP proof checker replaying a trimmed CaDiCaL~3.1.0 LRAT certificate of 837~steps.
+\end{enumerate}
+\end{abstract}
+
+%======================================================================
+\section{Introduction and Related Work}
+\label{sec:intro}
+%======================================================================
+
+Reconfiguring one planar straight-line triangulation of a finite point set $S \subset \mathbb{R}^2$ into another via diagonal flips is a classical topic in computational geometry, with applications ranging from terrain morphing and dynamic Triangulated Irregular Networks (TINs) in geographic information systems to mesh adaptation and combinatorial polytopes.
+In the \emph{sequential} (single-flip) model, one interior diagonal of an empty convex quadrilateral is replaced by the opposite diagonal per step.
+In the \emph{parallel} (simultaneous) flip model~\cite{Bose2009simultaneous,Aichholzer2026cgshop,daFonseca2026shadoks}, each round simultaneously flips any set $F$ of interior diagonals whose convex quadrilaterals are pairwise triangle-disjoint.
+
+A central structural and algorithmic question in both models is the \emph{happy edge property}: if an edge $e \in T_0 \cap T_1$ is already present in both the initial and target triangulations (a \emph{happy edge}), must there exist a shortest flip sequence from $T_0$ to $T_1$ that never flips~$e$?
+For sequential flips, Sleator, Tarjan, and Thurston~\cite{Sleator1988rotation} proved via edge contraction that the happy edge property holds unconditionally when $S$ is in convex position.
+In general position, however, the sequential happy edge property fails: Hanke, Ottmann, and Schuierer~\cite{Hanke1996distance}, Hurtado, Noy, and Urrutia~\cite{Hurtado1999flipping}, and Houle, Hurtado, Noy, and Rivera-Campo~\cite{Houle2005graphs} showed that double-chain configurations yield pairs of triangulations where locking a happy edge increases the sequential flip distance from $\Theta(n)$ to $\Theta(n^2)$; similar mechanisms underlie the NP-completeness~\cite{Lubiw2015flip} and APX-hardness~\cite{Pilz2014flip} of sequential flip distance.
+Very recently, Aichholzer, Dorfer, Kramer, Rieck, and Vogtenhuber~\cite{Aichholzer2026trees} also disproved the analogous Happy Edge Conjecture for plane spanning trees (with 16 points in general position and 30 points in convex position).
+
+For \emph{parallel} flips of planar triangulations, the question remained open and gained renewed practical importance during the CG:SHOP~2026 Challenge~\cite{Aichholzer2026cgshop}.
+In their 1st-place SoCG~2026 paper, da Fonseca, Feschet, and Gerard~\cite{daFonseca2026shadoks} observed that locking all happy edges in their exact SAT solver produced identical optimal parallel distances to the unconstrained solver on all 189 benchmark instances solved to optimality (out of 250 challenge instances), and posed the following conjecture (Conjecture~3 in Section~3.1 of the SoCG proceedings / Section~2.5 of the arXiv version):
+
+\begin{conjecture}[Parallel-Flip Happy Edge Conjecture~\cite{daFonseca2026shadoks}]
+\label{conj:main}
+For every finite point set $S \subset \mathbb{R}^2$ in general position and every pair of triangulations $T_0, T_1$ of $S$, does there exist a shortest parallel flip path $T_0 \to T_1$ in which every happy edge $e \in T_0 \cap T_1$ appears in every intermediate triangulation?
+\end{conjecture}
+
+Equivalently, Conjecture~\ref{conj:main} asks whether $\dfree(T_0, T_1) = \dhappy(T_0, T_1)$ always holds.
+Why did naive adaptations of sequential counterexamples fail to settle Conjecture~\ref{conj:main}?
+As we explain in Section~\ref{sec:zipper}, the classic Hurtado--Noy--Urrutia double-chain loses its quadratic-versus-linear gap under parallel flips: the $(m-1)^2$ sequential interior flips collapse to $2m-3$ parallel rounds along anti-diagonals, matching the speed of a single-vertex bypass!
+Moreover, our own massive search across over $5.15 \times 10^9$ triangulation pairs on small non-convex point sets ($n \le 14$) found zero counterexamples.
+
+\paragraph{Our contributions.}
+We give a complete resolution of Conjecture~\ref{conj:main} in both convex and general position, summarized in Table~\ref{tab:overview}:
+\begin{itemize}
+  \item \textbf{Theorem~\ref{thm:convex} (Convex position):} Conjecture~\ref{conj:main} holds unconditionally for all point sets in convex position, for all $n$ and all $\ell$.
+  \item \textbf{Theorem~\ref{thm:ell5} (Small parallel distance $\ell \le 5$):} Conjecture~\ref{conj:main} holds unconditionally for all point sets in general position whenever $\dfree(T_0, T_1) \le 5$. Thus any counterexample must be strictly non-convex and satisfy $\dfree \ge 6$ ($\dhappy \ge 7$), with an essential broken happy edge absent for at least five consecutive intermediate states.
+  \item \textbf{Theorem~\ref{thm:zipper} (Infinite Half-Zipper family):} Conjecture~\ref{conj:main} is \textbf{false} in general position with an unbounded $\Omega(n)$ additive gap and asymptotic $4/3$ multiplicative ratio: for every $k \ge 6$, there exist triangulations $T_0, T_1$ of $n = 2k+4$ points in general position with $\dhappy(T_0, T_1) = 2k$ and $\dfree(T_0, T_1) \le \lceil 3k/2 \rceil + 2$, breaking only \emph{one} happy edge.
+  \item \textbf{Theorem~\ref{thm:minimal} (Minimized 14-point witness \& Lean~4 kernel proof):} There exists an explicit 14-point integer witness in $[0,90] \times [0,82]$ with $\dfree(T_0, T_1) = 8 < 9 = \dhappy(T_0, T_1)$, verified independently by three engines and formally proved inside the Lean~4 kernel with zero \texttt{sorry}, zero \texttt{native\_decide}, and only the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Status of the Happy Edge Property for planar triangulations across flip models and point configurations.}
+\label{tab:overview}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Model & Convex position & General position & Worst-case gap \\
+\midrule
+Sequential flips & \textbf{True}~\cite{Sleator1988rotation} & \textbf{False}~\cite{Hurtado1999flipping,Houle2005graphs} & $\Theta(n^2)$ vs.\ $\Theta(n)$ ($\Omega(n)$ ratio) \\
+Parallel flips & \textbf{True} (Thm.~\ref{thm:convex}) & \textbf{True} for $\ell \le 5$ (Thm.~\ref{thm:ell5}) & \\
+(this paper)   &                                      & \textbf{False} for $\ell \ge 8$, $n \ge 14$ (Thms.~\ref{thm:zipper},~\ref{thm:minimal}) & $\Omega(n)$ add., $\ge 4/3$ ratio \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Preliminaries}
+\label{sec:prelim}
+%======================================================================
+
+Let $S \subset \mathbb{R}^2$ be a finite set of $n \ge 3$ points in \emph{general position}, meaning no three points of $S$ are collinear; equivalently, for all pairwise distinct $a,b,c \in S$,
+\[
+  \orient(a,b,c) := (b_x - a_x)(c_y - a_y) - (b_y - a_y)(c_x - a_x) \neq 0.
+\]
+Let $h = |\partial\conv(S) \cap S|$ be the number of convex hull vertices of $S$.
+A \emph{triangulation} $T$ of $S$ is a maximal planar straight-line graph on vertex set $S$; every triangulation of $S$ contains all $h$ convex hull edges, exactly $3n - 3 - h$ edges in total, and $2n - 2 - h$ empty interior triangles.
+
+\begin{definition}[Unit flips and parallel flips]
+Let $T$ be a triangulation of $S$.
+\begin{enumerate}
+  \item An interior edge $uv \in T$ is \emph{flippable} if the two triangles $\tri(u,b,v)$ and $\tri(v,a,u)$ of $T$ incident to $uv$ form a strictly convex quadrilateral $Q = (u,b,v,a)$ in counterclockwise (CCW) order (necessarily empty of other points of $S$). Replacing $uv$ by the opposite diagonal $ab$ is a \emph{unit flip}, written $uv \to ab$ on $Q$.
+  \item A \emph{parallel flip} from $T$ to $T'$ is a set $F$ of valid unit flips in $T$ (allowing the no-op step $F = \emptyset$) whose quadrilaterals $\{Q_f : f \in F\}$ are pairwise \emph{triangle-disjoint} (no two flipped edges share a triangle of $T$), such that $T' = (T \setminus \{e : (e \to e') \in F\}) \cup \{e' : (e \to e') \in F\}$. We write $T \xrightarrow{F} T'$.
+  \item A \emph{parallel flip path} of length $\ell \ge 0$ from $T_0$ to $T_\ell$ is a sequence $p = (T_0 \xrightarrow{F_0} T_1 \xrightarrow{F_1} \dots \xrightarrow{F_{\ell-1}} T_\ell)$.
+\end{enumerate}
+\end{definition}
+
+Given two triangulations $T_0, T_1$ of $S$, an edge $e \in T_0 \cap T_1$ is called a \emph{happy edge}.
+A parallel flip path $p = (T_0, \dots, T_\ell)$ with $T_\ell = T_1$ is \emph{happy-preserving} if $T_0 \cap T_1 \subseteq T_t$ for every $0 \le t \le \ell$.
+The \emph{unconstrained} and \emph{happy-preserving parallel flip distances} are
+\[
+  \dfree(T_0, T_1) := \min\{\ell : \exists \text{ parallel flip path } T_0 \to T_1 \text{ of length } \ell\},
+\]
+\[
+  \dhappy(T_0, T_1) := \min\{\ell : \exists \text{ happy-preserving parallel flip path } T_0 \to T_1 \text{ of length } \ell\}.
+\]
+Clearly $\dfree(T_0, T_1) \le \dhappy(T_0, T_1)$, and Conjecture~\ref{conj:main} asserts equality for all $(S, T_0, T_1)$.
+Because no-op rounds $F = \emptyset$ are permitted, a happy-preserving path of length $k \le \ell$ exists if and only if one of length exactly $\ell$ exists.
+
+For any segment $uv$ ($u,v \in S$) and triangulation $T$ of $S$, let $\chi(uv, T)$ denote the number of edges of $T$ whose open interiors strictly intersect $\intr(uv)$.
+Whenever $uv \notin T$, we have $\chi(uv, T) \ge 1$ by maximality of $T$, and the open segment $\intr(uv)$ traverses an ordered sequence of $\chi(uv, T) + 1$ empty triangles $\tri_0, \tri_1, \dots, \tri_{\chi}$ of $T$ separated by the $\chi$ crossing edges $e_1, \dots, e_\chi$ (ordered from $u$ to $v$). We call the union $S_T(uv) = \bigcup_{r=0}^{\chi} \tri_r$ the \emph{crossing sleeve} of $uv$ in~$T$.
+
+%======================================================================
+\section{Positive Results: Convex Position and \texorpdfstring{$\ell \le 5$}{l <= 5}}
+\label{sec:positive}
+%======================================================================
+
+Before presenting our counterexamples, we establish the exact geometric and distance thresholds below which Conjecture~\ref{conj:main} holds unconditionally.
+
+\subsection{Convex Position}
+
+\begin{theorem}[Convex Position]
+\label{thm:convex}
+Let $S \subset \mathbb{R}^2$ be a finite point set in strictly convex position. For any two triangulations $T_0, T_1$ of $S$, $\dfree(T_0, T_1) = \dhappy(T_0, T_1)$.
+\end{theorem}
+
+\begin{proof}
+Let $p = (T_0 \xrightarrow{F_0} T_1 \xrightarrow{F_1} \dots \xrightarrow{F_{\ell-1}} T_\ell)$ be a parallel flip path of length $\ell$ with $T_\ell = T_1$, and let $h = uv \in T_0 \cap T_1$ be any happy diagonal splitting the convex polygon $P = \conv(S)$ into two convex subpolygons $P_L$ and $P_R$ sharing~$uv$.
+It suffices to construct a valid length-$\ell$ parallel flip path from $T_0$ to $T_1$ that preserves $h$ and never flips any happy edge that was already preserved by~$p$ (iterating over all broken happy edges then preserves all of $T_0 \cap T_1$).
+
+Following Sleator, Tarjan, and Thurston~\cite{Sleator1988rotation}, define the contraction map $\pi_L$ from triangulations of $P$ to triangulations of $P_L$ by identifying every vertex of $P_R \setminus \{u,v\}$ with $u$ and removing loops and duplicate edges; symmetrically, define $\pi_R$ to triangulations of $P_R$ by identifying every vertex of $P_L \setminus \{u,v\}$ with~$v$.
+Fix any triangulation $T$ of~$P$:
+\begin{enumerate}
+  \item Every triangle $\tri$ of $T$ with at least two vertices in $(P_R \setminus \{u,v\}) \cup \{u\}$ collapses to a degenerate edge or vertex under $\pi_L$, while every triangle with at least two vertices in $P_L \setminus \{u\}$ (or one vertex in $P_L \setminus \{u,v\}$, vertex $v$, and one vertex in $(P_R \setminus \{u,v\}) \cup \{u\}$) maps to a non-degenerate triangle of $\pi_L(T)$.
+  \item The induced map on non-degenerate triangles is a \emph{bijection} onto the triangles of $\pi_L(T)$: if two triangles of $T$ mapped to the same triangle $\tri(x,y,u)$ with $x,y \in P_L \setminus \{u\}$, both would lie on the $P_R$-side of the edge $xy \in T$, contradicting the planarity of~$T$.
+  \item Consider a valid parallel flip $T \xrightarrow{F} T'$ and any unit flip $f \in F$ on a convex quadrilateral $Q_f$ of~$T$. If all four vertices of $Q_f$ map to four distinct vertices of $P_L$, then $\pi_L(Q_f)$ is a convex quadrilateral of $\pi_L(T)$ whose two triangles are the bijective images of the two triangles of $Q_f$, so $f$ projects to a valid unit flip $\pi_L(f)$ in $\pi_L(T)$. Otherwise, at least two vertices of $Q_f$ belong to $(P_R \setminus \{u,v\}) \cup \{u\}$ and collapse to $u$; in that case the two triangles of $Q_f$ map to the same single triangle (plus a degenerate edge) both before and after~$f$, so $f$ leaves $\pi_L(T)$ unchanged.
+  \item Because distinct flips $f_1, f_2 \in F$ are triangle-disjoint in $T$ and the non-degenerate triangle map is a bijection, their non-trivial projections $\pi_L(f_1), \pi_L(f_2)$ are \emph{triangle-disjoint} in $\pi_L(T)$. Hence $\pi_L(F) := \{\pi_L(f) : f \in F \text{ non-trivial under } \pi_L\}$ is a valid parallel flip (possibly empty) transforming $\pi_L(T)$ into $\pi_L(T')$.
+\end{enumerate}
+Symmetrically, $\pi_R(F_t)$ transforms $\pi_R(T_t)$ into $\pi_R(T_{t+1})$.
+Since $uv \in T_0 \cap T_1$, we have $\pi_L(T_0) \cup \pi_R(T_0) = T_0$ and $\pi_L(T_\ell) \cup \pi_R(T_\ell) = T_\ell$.
+Because $P_L$ and $P_R$ are interior-disjoint across $uv$, executing $F'_t := \pi_L(F_t) \cup \pi_R(F_t)$ in parallel for $t = 0, \dots, \ell-1$ yields a valid length-$\ell$ parallel flip path from $T_0$ to $T_1$ that keeps $uv$ intact in every round.
+Finally, any happy edge $h' \in T_0 \cap T_1$ preserved by $p$ lies wholly in $P_L$ or wholly in $P_R$ (since $h'$ does not cross $h$) and is never flipped by $\pi_L(F_t)$ or $\pi_R(F_t)$.
+\end{proof}
+
+\begin{remark}
+In general position, Theorem~\ref{thm:convex}'s contraction fails because a convex quadrilateral $Q_f = (a,c,d,b)$ with $a,c,d \in P_L$ and $b \in P_R$ can project to a \emph{non-convex} quadrilateral $(a,c,d,u)$ in $P_L$ when $c$ is a reflex vertex blocking visibility from~$u$. Every counterexample to Conjecture~\ref{conj:main} exploits a vertex $b$ across a happy edge to straighten reflex angles inside the opposite pocket.
+\end{remark}
+
+\subsection{Crossing-Sleeve Calculus and Small Parallel Distance (\texorpdfstring{$\ell \le 5$}{l <= 5})}
+
+We now analyze the exact dynamics of the crossing sleeve $S_t(uv)$ of a broken happy edge $h = uv \in T_0 \cap T_\ell$ in general position.
+Orient $uv$ vertically upward from $u$ to $v$, and write $C_t = (e_1, \dots, e_k)$ ($k = \chi_t = \chi(uv, T_t) \ge 1$) for the crossing edges ordered strictly from $u$ to $v$, where each $e_r = L_r R_r$ has $L_r$ strictly left of the directed line $u \to v$ and $R_r$ strictly right.
+The sleeve triangles along $uv$ are $\tri_0 = \tri(u, R_1, L_1)$, middle triangles $\tri_r$ ($1 \le r \le k-1$) lying between $e_r$ and $e_{r+1}$ (which share one endpoint), and $\tri_k = \tri(v, L_k, R_k)$.
+
+\begin{lemma}[Crossing-Sleeve Entry Lemma]
+\label{lem:crossing}
+Let $T_t \xrightarrow{F_t} T_{t+1}$ be a parallel flip, with $uv \notin T_t$.
+If a unit flip $f \in F_t$ flips the non-crossing boundary edge of any sleeve triangle $\tri_r$ ($0 \le r \le k$) against an external triangle outside $S_t(uv)$, then the newly created diagonal strictly crosses $\intr(uv)$ between $e_r$ and $e_{r+1}$ (between $u$ and $e_1$ for $r=0$, or between $e_k$ and $v$ for $r=k$). Moreover, no flip disjoint from $S_t(uv)$ can create an edge crossing $\intr(uv)$.
+\end{lemma}
+
+\begin{proof}
+First consider an end triangle, say $\tri_0 = \tri(u, R_1, L_1)$, whose left boundary edge $u L_1$ flips to $R_1 x$ across a strictly convex CCW empty quadrilateral $(u, R_1, L_1, x)$.
+Translate and rotate so that $u = (0,0)$ and $v = (0, y_v)$ with $y_v > 0$; then $x_{R_1} > 0$, $x_{L_1} < 0$, and $\orient(u, R_1, L_1) = x_{R_1} y_{L_1} - x_{L_1} y_{R_1} > 0$.
+Strict convexity of $(u, R_1, L_1, x)$ gives:
+\[
+  \orient(u, L_1, x) = x_{L_1} y_x - y_{L_1} x_x > 0 \implies y_x < \tfrac{y_{L_1}}{x_{L_1}} x_x,
+\]
+\[
+  \orient(x, u, R_1) = x_{R_1} y_x - y_{R_1} x_x > 0 \implies y_x > \tfrac{y_{R_1}}{x_{R_1}} x_x.
+\]
+Combining these yields $\bigl(\tfrac{y_{L_1}}{x_{L_1}} - \tfrac{y_{R_1}}{x_{R_1}}\bigr) x_x > 0$; multiplying by $(-x_{L_1}) x_{R_1} > 0$ gives $(x_{R_1} y_{L_1} - x_{L_1} y_{R_1}) x_x < 0$, hence $x_x < 0$ ($x$ lies strictly left of $u \to v$).
+Thus $R_1 x$ crosses the line $uv$ ($x = 0$) at height $y^* = (x_{R_1} y_x - x_x y_{R_1}) / (x_{R_1} - x_x) > 0$ (since denominator $x_{R_1} - x_x > 0$ and numerator $= \orient(x, u, R_1) > 0$).
+Finally, $\orient(R_1, L_1, x) > 0$ places $x$ strictly on the $u$-side of the line $R_1 L_1$, so $y^*$ lies strictly below the intersection height $y(e_1) \in (0, y_v)$ of $e_1 = L_1 R_1$ with $uv$. Hence $0 < y^* < y(e_1) < y_v$.
+
+Now consider a middle triangle, say $\tri_r = \tri(L_r, L_{r+1}, R_r)$, whose left boundary edge $L_r L_{r+1}$ flips to $R_r z$ across a convex quadrilateral $(R_r, L_r, z, L_{r+1})$.
+The open diagonals $R_r z$ and $L_r L_{r+1}$ meet at a point $q \in \intr(L_r L_{r+1})$.
+Since $L_r, L_{r+1}$ lie strictly left of $u \to v$ and $R_r$ lies strictly right, the subsegment $R_r q \subset R_r z$ intersects the line $uv$ at a point $p^*$ strictly between the intersections of $R_r L_r$ and $R_r L_{r+1}$ with $\intr(uv)$, so $p^* \in \intr(uv)$.
+Lastly, the sleeve boundary encloses $\intr(uv)$, so by planarity no flip whose quadrilateral is disjoint from $S_t(uv)$ can cross $\intr(uv)$.
+\end{proof}
+
+\begin{lemma}[Exact Sleeve Crossing-Change Rule]
+\label{lem:calculus}
+In any parallel flip $T_t \xrightarrow{F_t} T_{t+1}$ with $k = \chi_t \ge 1$, every flip in $F_t$ using at least one triangle of $S_t(uv)$ is one of three disjoint types:
+\begin{itemize}
+  \item an \emph{end/fan collapse} ($d_{\mathrm{drop}}$ flips): flips $e_r$ using $\tri_{r-1}, \tri_r$ to a non-crossing edge ($\Delta\chi = -1$);
+  \item a \emph{zig-zag swap} ($d_{\mathrm{swap}}$ flips): flips a middle crossing edge $e_r = L_r R_r$ flanked by $L_{r-1} R_r$ and $L_r R_{r+1}$ to $L_{r-1} R_{r+1}$, which still crosses $uv$ ($\Delta\chi = 0$);
+  \item a \emph{boundary entry} ($b$ flips): flips a boundary edge of one sleeve triangle $\tri_r$ with an external triangle ($\Delta\chi = +1$ by Lemma~\ref{lem:crossing}).
+\end{itemize}
+Because $S_t(uv)$ has $k+1$ triangles and flips in $F_t$ are triangle-disjoint,
+\begin{equation}
+  \label{eq:sleeve-calc}
+  2(d_{\mathrm{drop}} + d_{\mathrm{swap}}) + b \le k + 1, \qquad \chi_{t+1} = k - d_{\mathrm{drop}} + b.
+\end{equation}
+In particular, $\lfloor k/2 \rfloor \le \chi_{t+1} \le 2k + 1$.
+\end{lemma}
+
+\begin{theorem}[Small Parallel Distance $\ell \le 5$]
+\label{thm:ell5}
+Let $S \subset \mathbb{R}^2$ be any finite point set in general position, and let $T_0, T_1$ be triangulations of $S$. If $\dfree(T_0, T_1) \le 5$, then $\dhappy(T_0, T_1) = \dfree(T_0, T_1)$.
+\end{theorem}
+
+\begin{proof}
+Let $p = (T_0 \xrightarrow{F_0} T_1 \xrightarrow{F_1} \dots \xrightarrow{F_{\ell-1}} T_\ell)$ be a parallel flip path of length $\ell \le 5$ with $T_\ell = T_1$, and let $B(p) := \{h \in T_0 \cap T_\ell : \exists t,\, h \notin T_t\}$ be its set of broken happy edges.
+We prove by induction on $|B(p)|$ that for any $h = uv \in B(p)$, we can replace $p$ by a valid length-$\ell$ parallel flip path $p'$ from $T_0$ to $T_\ell$ that preserves $h$ and never flips out any edge of $(T_0 \cap T_\ell) \setminus B(p)$, whence $B(p') \subsetneq B(p)$.
+
+\paragraph{Part I: $\ell \le 4$.}
+For $\ell \le 1$, $B(p) = \emptyset$. We handle $\ell = 2, 3, 4$ inductively; if $h \in T_t$ for some $0 < t < \ell$, we apply the shorter-length repair independently to each maximal absent subpath of $h$. Thus assume $h \notin T_1, \dots, T_{\ell-1}$.
+In every case, $F_0$ must contain $(uv \to ab)$ on a CCW empty convex quadrilateral $Q_0 = (u,b,v,a)$ ($\chi_1 = 1$, sleeve triangles $\tri(u,b,a), \tri(v,a,b)$), and $F_{\ell-1}$ must contain $(cd \to uv)$ on a CCW empty convex quadrilateral $Q_{\ell-1} = (u,d,v,c)$ ($\chi_{\ell-1} = 1$).
+\begin{itemize}
+  \item \emph{$\ell = 2$:} Here $ab$ is the unique crossing edge in $T_1$, so $cd = ab$ and $Q_1 = Q_0$. Deleting $(uv \to ab)$ from $F_0$ and $(ab \to uv)$ from $F_1$ preserves all triangles outside $Q_0$ and repairs~$h$.
+  \item \emph{$\ell = 3$:} In $F_1$, we cannot have $ab \in F_1$ (its only triangles in $T_1$ are $\tri(u,b,a)$ and $\tri(v,a,b)$, so flipping $ab$ would immediately restore $uv \in T_2$). Thus $ab \in T_2$ crosses $uv$. Since $\chi_2 = 1$, $cd = ab$ and $Q_2 = Q_0$, so $\partial Q_0 \cup \{ab\} \subset T_1 \cap T_2$ and no flip of $F_1$ touches $\tri(u,b,a)$ or $\tri(v,a,b)$. Deleting $(uv \to ab) \in F_0$ and $(ab \to uv) \in F_2$ repairs~$h$.
+  \item \emph{$\ell = 4$:} Again $ab \notin F_1$, so $\chi_2 = 1 + b_1 \in \{1,2,3\}$ by~\eqref{eq:sleeve-calc}.
+  \begin{itemize}
+    \item If $b_1 = 0$, no flip of $F_1$ touches $Q_0$; shifting $(uv \to ab)$ from $F_0$ to $F_1$ places $uv \in T'_1$ and reduces to $\ell = 3$.
+    \item If $b_1 = 1$, by symmetry assume $(ua \to bx) \in F_1$ on CCW empty convex quadrilateral $(u,b,a,x)$. By Lemma~\ref{lem:crossing}, $C_2 = (bx, ab)$, with sleeve triangles $\tri(u,b,x)$, $\tri(x,b,a)$, and $\tri(v,a,b)$. To reach $\chi_3 = 1$, $F_2$ must flip either $bx$ or $ab$:
+    \begin{itemize}
+      \item If $(bx \to ua) \in F_2$, then $ab \in T_3$ forces $(ab \to uv) \in F_3$ on $Q_0$; deleting all four flips repairs~$h$.
+      \item If $(ab \to vx) \in F_2$ on CCW $(x,b,v,a)$, then $bx \in T_3$ forces $(bx \to uv) \in F_3$ on CCW $(u,b,v,x)$ (so $F_2$ touches neither $ub$ nor $ux$). Now check the quadrilateral $(u,v,a,x)$: its four CCW turns are strictly positive---$\orient(u,v,a) > 0$ from $Q_0$, $\orient(v,a,x) > 0$ from $(x,b,v,a)$, $\orient(a,x,u) > 0$ from $(u,b,a,x)$, and $\orient(x,u,v) > 0$ from $(u,b,v,x)$---and $(u,v,a,x) = \tri(u,v,a) \cup \tri(u,a,x)$ is empty ($\tri(u,v,a) \in T_0$, $\tri(u,a,x) \in T_1$). Setting $F'_0 = F_0 \setminus \{uv \to ab\}$, $F'_1 = (F_1 \setminus \{ua \to bx\}) \cup \{ua \to vx\}$, $F'_2 = F_2 \setminus \{ab \to vx\}$, and $F'_3 = F_3 \setminus \{bx \to uv\}$ yields a valid length-4 path preserving $h$, with $\tri(v,a,x)$ already present after $F'_1$ (earlier than $F_2$), $T'_4 = T_4$, and no new edge flipped out.
+    \end{itemize}
+    \item If $b_1 = 2$, up to symmetry $F_1$ flips either $\{ua \to bx, va \to by\}$ or $\{ua \to bx, vb \to ay\}$ (with $x \neq y$ by planarity / half-plane separation), giving $\chi_2 = 3$ with $ab$ sharing a triangle with both outer crossing edges. To reach $\chi_3 = 1$,~\eqref{eq:sleeve-calc} forces $d_{\mathrm{drop}} = 2$, which can only flip both outer crossing edges straight back to $F_1$'s boundary edges, leaving $ab \in T_3$ and $(ab \to uv) \in F_3$. Deleting all six flips repairs~$h$.
+  \end{itemize}
+\end{itemize}
+
+\paragraph{Part II: $\ell = 5$.}
+By Part~I, we may assume $h \notin T_1, T_2, T_3, T_4$, so $\chi_1 = \chi_4 = 1$, with $(uv \to ab) \in F_0$ on $Q_0 = (u,b,v,a)$ and $(cd \to uv) \in F_4$ on $Q_4 = (u,d,v,c)$.
+By~\eqref{eq:sleeve-calc} forward from $\chi_1 = 1$ (since $ab \notin F_1$) and backward from $\chi_4 = 1$ (since $cd \notin F_3$), we have $(\chi_2, \chi_3) \in \{1,2,3\}^2$.
+
+First note the \emph{Length-2 Sleeve Cancellation Reduction}: if $F_t$ ($t \in \{1,2\}$) executes a boundary entry $(e_{\mathrm{bnd}} \to e_{\mathrm{cross}})$ on a sleeve triangle and $F_{t+1}$ immediately reverses $(e_{\mathrm{cross}} \to e_{\mathrm{bnd}})$ on the exact same quadrilateral, deleting both flips leaves $T_t$ and $T_{t+2}$ unchanged, preserves validity of all other flips in $F_t, F_{t+1}$, and decreases $\chi_{t+1}$ by~$1$. Iterating this reduction, we assume no such cancellation occurs.
+
+We now exhaust all nine profiles $(\chi_2, \chi_3) \in \{1,2,3\}^2$:
+
+\medskip\noindent\textbf{Group 1: $\chi_2 = 1$ or $\chi_3 = 1$ (5 profiles).}
+If $\chi_2 = 1$, then $b_1 = 0$, so $F_1$ touches neither $\tri(u,b,a)$ nor $\tri(v,a,b)$; moving $(uv \to ab)$ from $F_0$ into $F_1$ yields $uv \in T'_1$, reducing to Part~I on $T'_1 \to T_5$.
+Symmetrically, if $\chi_3 = 1$, moving $(cd \to uv)$ from $F_4$ into $F_3$ yields $uv \in T'_4$, reducing to Part~I on $T_0 \to T'_4$.
+
+\medskip\noindent\textbf{Profile A: $(\chi_2, \chi_3) = (2,2)$.}
+Without loss of generality, $F_1$ flips $ua \to bx$ on CCW $(u,b,a,x)$, giving $C_2 = (bx, ab)$ with $\tri_0 = \tri(u,b,x)$, $\tri_1 = \tri(x,b,a)$, $\tri_2 = \tri(v,a,b)$. Because $C_2$ is a fan from $b$, $d_{\mathrm{swap}} = 0$. By~\eqref{eq:sleeve-calc}, $\chi_3 = 2 - d_{\mathrm{drop}} + b_2 = 2$ with $2d_{\mathrm{drop}} + b_2 \le 3$ leaves two subcases:
+\begin{itemize}
+  \item \emph{Subcase A1 ($d_{\mathrm{drop}} = b_2 = 0$):} No flip of $F_2$ touches $\tri_0, \tri_1, \tri_2$. Moving $(ua \to bx)$ from $F_1$ into $F_2$ is valid and yields $\chi'_2 = 1$ (Group~1).
+  \item \emph{Subcase A2 ($d_{\mathrm{drop}} = 1, b_2 = 1$):} Since $bx \to ua$ would cancel $F_1$, $F_2$ must flip $(ab \to vx)$ on CCW $(x,b,v,a)$ (consuming $\tri_1, \tri_2$) together with one boundary edge of $\tri_0 = \tri(u,b,x)$, creating a new crossing edge $e_{\mathrm{new}}$. In $F_3$ ($\chi: 2 \to 1$), reversing $e_{\mathrm{new}}$ would cancel $F_2$, so $F_3$ must flip $bx \to vy$ and $F_4$ flips $e_{\mathrm{new}} \to uv$. Two boundary edges of $\tri_0$ are possible:
+  \begin{enumerate}
+    \item[\emph{A2(i)}] $(ux \to by) \in F_2$ on CCW $(u,b,x,y)$ ($y$ left of $uv$), $(bx \to vy) \in F_3$ on CCW $(y,b,v,x)$, $(by \to uv) \in F_4$ on CCW $(u,b,v,y)$.
+    As in Part~I, $(u,v,a,x)$ is CCW convex and empty. Moreover, $(u,v,x,y)$ is CCW convex---$\orient(u,v,x) > 0$ (Lemma~\ref{lem:crossing} on $F_1$), $\orient(v,x,y) > 0$ from $(y,b,v,x)$, $\orient(x,y,u) > 0$ from $(u,b,x,y)$, $\orient(y,u,v) > 0$ from $(u,b,v,y)$---and empty ($\tri(u,v,x) \subset (u,v,a,x)$, $\tri(u,x,y) \in T_2$).
+    We repair via $F'_0 = F_0 \setminus \{uv\to ab\}$, $F'_1 = (F_1 \setminus \{ua\to bx\}) \cup \{ua\to vx\}$, $F'_2 = (F_2 \setminus \{ab\to vx, ux\to by\}) \cup \{ux\to vy\}$, $F'_3 = F_3 \setminus \{bx\to vy\}$, $F'_4 = F_4 \setminus \{by\to uv\}$.
+    \item[\emph{A2(ii)}] $(ub \to xy) \in F_2$ on CCW $(u,y,b,x)$ ($y$ right of $uv$), $(bx \to vy) \in F_3$ on CCW $(x,y,b,v)$, $(xy \to uv) \in F_4$ on CCW $(u,y,v,x)$.
+    Again $(u,v,a,x)$ is CCW convex and empty on the left of $uv$. On the right of $uv$, the quadrilateral $(u,y,b,v)$ is CCW convex, since $\orient(u,y,b) > 0$ from $(u,y,b,x)$, $\orient(y,b,v) > 0$ from $(x,y,b,v)$, $\orient(b,v,u) > 0$ from $Q_0$, and $\orient(v,u,y) > 0$ from $(u,y,v,x)$; it is also empty because $\tri(u,b,v) \in T_0$ and $\tri(u,y,b) \in T_2$.
+    We repair via $F'_0 = F_0 \setminus \{uv\to ab\}$, $F'_1 = (F_1 \setminus \{ua\to bx\}) \cup \{ua\to vx\}$, $F'_2 = (F_2 \setminus \{ab\to vx, ub\to xy\}) \cup \{ub\to vy\}$, $F'_3 = F_3 \setminus \{bx\to vy\}$, $F'_4 = F_4 \setminus \{xy\to uv\}$.
+  \end{enumerate}
+  In both subcases, all external triangles ($\tri(u,a,x)$, $\tri(u,x,y)$ or $\tri(u,y,b)$, $\tri(v,a,x)$, and $\tri(v,x,y)$ or $\tri(y,b,v)$) match or appear strictly earlier in $p'$, $T'_5 = T_5$, and no new edge is flipped out.
+\end{itemize}
+
+\medskip\noindent\textbf{Profile B: $(\chi_2, \chi_3) = (2,3)$ and time-reversed $(3,2)$.}
+For $(2,3)$, WLOG $F_1$ flips $ua \to bx$, giving $C_2 = (bx, ab)$ ($d_{\mathrm{swap}} = 0$).
+To reach $\chi_3 = 3$ from $\chi_2 = 2$,~\eqref{eq:sleeve-calc} forces $d_{\mathrm{drop}} = 0, b_2 = 1$; to drop $\chi: 3 \to 1$ in $F_3$,~\eqref{eq:sleeve-calc} forces $d_{\mathrm{drop}} = 2, b_3 = 0$, which must flip the two outer crossing edges $\{e_1, e_3\}$ of~$C_3$:
+\begin{itemize}
+  \item \emph{B1 (boundary entry on $\tri_2 = \tri(v,a,b)$):} $C_3 = (bx, ab, e_3)$, so $F_3$ reverses $bx \to ua$ and $e_3$ back to $F_2$'s boundary edge, leaving $(ab \to uv) \in F_4$. Deleting all six flips repairs~$h$.
+  \item \emph{B2 (boundary entry on $\tri_0 = \tri(u,b,x)$):} $C_3 = (e_1, bx, ab)$, so $F_3$ reverses $e_1$, a length-2 cancellation with~$F_2$.
+  \item \emph{B3 (boundary entry $ax \to bz$ on middle triangle $\tri_1 = \tri(x,b,a)$):} Here $F_2$ flips $(ax \to bz)$ on CCW $(b,a,z,x)$ ($z$ left of $uv$ by Lemma~\ref{lem:crossing}), giving $C_3 = (bx, bz, ab)$; $F_3$ flips $(bx \to uz)$ on CCW $(u,b,z,x)$ and $(ab \to vz)$ on CCW $(z,b,v,a)$; and $F_4$ flips $(bz \to uv)$ on CCW $(u,b,v,z)$.
+  Consider the pentagon $P_5 = (u,v,a,z,x)$.
+  The four sleeve triangles $\tri(u,b,x), \tri(x,b,z), \tri(z,b,a), \tri(a,b,v)$ of $T_3$ share apex $b$ and cross $\intr(uv)$ in strict order from $u$ to $v$, so the chain $u\text{--}x\text{--}z\text{--}a\text{--}v$ is angularly monotone around $b$ inside an angle $< \pi$.
+  Moreover, all five CCW boundary turns of $P_5$ are strictly positive: $\orient(x,u,v) > 0$ (Lemma~\ref{lem:crossing}), $\orient(u,v,a) > 0$ ($Q_0$), $\orient(v,a,z) > 0$ ($(z,b,v,a)$), $\orient(a,z,x) > 0$ ($(b,a,z,x)$), and $\orient(z,x,u) > 0$ ($(u,b,z,x)$).
+  Thus $P_5$ is a simple, strictly convex, empty pentagon (partitioned by $\tri(u,v,a) \in T_0$, $\tri(u,a,x) \in T_1$, $\tri(x,a,z) \in T_2$).
+  We repair via:
+  \begin{align*}
+    F'_0 &= F_0 \setminus \{uv \to ab\}, &
+    F'_1 &= (F_1 \setminus \{ua \to bx\}) \cup \{ua \to vx\}, \\
+    F'_2 &= (F_2 \setminus \{ax \to bz\}) \cup \{ax \to vz\}, &
+    F'_3 &= (F_3 \setminus \{bx \to uz, ab \to vz\}) \cup \{vx \to uz\},
+  \end{align*}
+  and $F'_4 = F_4 \setminus \{bz \to uv\}$.
+  Note that the only newly flipped-out edge is $vx$, which properly crosses $ua \in T_0$ (and $uz \in T_5$), so $vx \notin T_0 \cup T_5$ is never a happy edge. Both $\tri(v,a,z)$ and $\tri(u,z,x)$ match $T_4$ and $T_5$, giving $T'_5 = T_5$.
+\end{itemize}
+For the time-reversed profile $(3,2)$, the exact reverse of the repair above applies; in the non-trivial reverse of~B3, $F_2$ transitions $\chi: 3 \to 2$, so~\eqref{eq:sleeve-calc} gives $d_{\mathrm{drop}} - b_2 = 1$ with $2d_{\mathrm{drop}} + b_2 \le 4$, forcing $d_{\mathrm{drop}} = 1, b_2 = 0$. Because $b_2 = 0$, no external flip in $F_2$ touches the boundary of the sleeve (in particular $\tri(v,a,z)$ is untouched by $F'_1$ and $F_2 \setminus \{bz \to ax\}$), so executing $vz \to ax$ in $F'_2$ is conflict-free.
+
+\medskip\noindent\textbf{Profile C: $(\chi_2, \chi_3) = (3,3)$.}
+Here $b_1 = 2$ gives either a \emph{fan} $C_2 = (bx, ab, by)$ ($F_1 \supset \{ua \to bx, va \to by\}$) or a \emph{zig-zag} $C_2 = (bx, ab, ay)$ ($F_1 \supset \{ua \to bx, vb \to ay\}$).
+In $F_2$, $\chi_3 = 3 - d_{\mathrm{drop}} + b_2 = 3$ forces $b_2 = d_{\mathrm{drop}}$ with $3d_{\mathrm{drop}} + 2d_{\mathrm{swap}} \le 4$ by~\eqref{eq:sleeve-calc}, leaving three cases:
+\begin{itemize}
+  \item \emph{C1 ($d_{\mathrm{drop}} = b_2 = d_{\mathrm{swap}} = 0$):} The sleeve is untouched in $F_2$; $F_3$ ($\chi: 3 \to 1$) reverses both outer crossing edges of $C_2$, and $F_4$ flips $ab \to uv$. Deleting all six flips repairs~$h$.
+  \item \emph{C2 ($d_{\mathrm{drop}} = b_2 = 1, d_{\mathrm{swap}} = 0$):} Flipping $e_1$ or $e_3$ in $F_2$ cancels $F_1$. Otherwise $ab \to xy$ drops $\chi$ by $1$ (fan case) while $b_2 = 1$ on $\tri_0$ or $\tri_3$ creates a new outer crossing edge $e'_1$ or $e'_3$, which $F_3$ ($\chi: 3 \to 1$, forced to flip both outer crossing edges) immediately reverses---a length-2 cancellation with $F_2$.
+  \item \emph{C3 ($d_{\mathrm{drop}} = b_2 = 0, d_{\mathrm{swap}} = 1$, zig-zag case):}
+  Here $F_0: uv \to ab$, $F_1: \{ua \to bx, vb \to ay\}$, $F_2: ab \to xy$ on CCW $(x,b,y,a)$, $F_3: \{bx \to uy, ay \to vx\}$ on CCW $(u,b,y,x)$ and $(v,a,x,y)$, and $F_4: xy \to uv$ on CCW $(u,y,v,x)$.
+  On the left of $uv$, $(u,v,a,x)$ is CCW convex---turns from $Q_0$, $(v,a,x,y)$, $(u,b,a,x)$, $(u,y,v,x)$---and empty ($\tri(u,v,a) \in T_0, \tri(u,a,x) \in T_1$).
+  Symmetrically, on the right of $uv$, $(u,b,y,v)$ is CCW convex and empty ($\tri(u,b,v) \in T_0, \tri(v,b,y) \in T_1$).
+  We repair via $F'_0 = F_0 \setminus \{uv\to ab\}$, $F'_1 = (F_1 \setminus \{ua\to bx, vb\to ay\}) \cup \{ua\to vx, vb\to uy\}$, $F'_2 = F_2 \setminus \{ab\to xy\}$, $F'_3 = F_3 \setminus \{bx\to uy, ay\to vx\}$, and $F'_4 = F_4 \setminus \{xy\to uv\}$.
+  Both $\tri(v,a,x)$ and $\tri(u,b,y)$ are created in $F'_1$ (earlier than $F_3$), $T'_5 = T_5$, and no new edge is flipped out.
+\end{itemize}
+This exhausts all profiles and completes the induction.
+\end{proof}
+
+\begin{remark}
+We implemented the constructive repair algorithm from the proof of Theorem~\ref{thm:ell5} in Python and stress-tested it on 169 PySAT-forced 4-step-absent $\ell = 5$ paths across random non-convex point sets ($n = 7,\dots,12$), explicitly covering all non-trivial profiles (A2(i), A2(ii), B3, reversed B3, C3, and simultaneous multi-happy breaks); all 169 repaired cleanly with zero failures.
+At $\ell = 6$, Lemma~\ref{lem:calculus} permits $\chi_3 \ge 4$ for the first time (since $\chi_2 \le 3 \implies \chi_3 \le 7$, while $\chi_4 \le 3$ can still absorb $\chi_3 \le 7$), allowing both original endpoints $a,b$ to detach simultaneously and act as interior reflex obstructions.
+\end{remark}
+
+%======================================================================
+\section{The Half-Zipper Infinite Family: \texorpdfstring{$\Omega(n)$}{Omega(n)} Gap and \texorpdfstring{$4/3$}{4/3} Ratio}
+\label{sec:zipper}
+%======================================================================
+
+Before presenting our counterexample family, we briefly explain why classic sequential counterexamples collapse under parallel flips.
+In the Hurtado--Noy--Urrutia double-chain~\cite{Hurtado1999flipping}---two opposing inward-curving chains $U, L$ of $m$ vertices each plus an exterior bypass vertex $b$ across $u_0 \ell_0$---reconfiguring the internal fan from one side to the other takes $(m-1)^2$ \emph{sequential} flips inside the channel, versus $O(m)$ via~$b$.
+Under \emph{parallel} flips, however, triangulations inside the channel correspond to monotone paths in an $(m-1)\times(m-1)$ grid whose unit squares flip concurrently along anti-diagonals, reducing the happy-preserving parallel distance from $(m-1)^2$ to just $2m - 3$.
+Meanwhile, a single bypass vertex $b$ sweeping across the reflex fan can still eliminate only one fan diagonal per round, taking $\ge 2m - 3$ rounds and tying rather than beating the channel.
+
+To obtain a genuine parallel speedup, breaking the happy edge $h = u_0 \ell_0$ must \emph{double the rate of fan elimination} (from $1$ edge/round to $2$ edges/round) while simultaneously splitting the remaining work into two \emph{independent parallel halves}.
+This yields our \textbf{Double-Concave-Fan Half-Zipper} construction.
+
+\begin{theorem}[Unbounded Linear Gap and $4/3$ Ratio]
+\label{thm:zipper}
+For every integer $k \ge 6$, there exists a point set $S_k \subset \mathbb{R}^2$ of $n = 2k + 4$ points in general position and two triangulations $T_0, T_1$ of $S_k$ such that
+\[
+  \dhappy(T_0, T_1) = 2k \qquad\text{and}\qquad \dfree(T_0, T_1) \le \lceil 3k/2 \rceil + 2,
+\]
+with the unconstrained path breaking only a \emph{single} happy edge $h \in T_0 \cap T_1$.
+Consequently,
+\[
+  \dhappy(T_0, T_1) - \dfree(T_0, T_1) \ge \lfloor k/2 \rfloor - 2 = \left\lfloor \frac{n-4}{4} \right\rfloor - 2 = \Omega(n),
+\]
+and $\liminf_{k \to \infty} \dhappy(T_0, T_1) / \dfree(T_0, T_1) \ge 4/3$.
+\end{theorem}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_half_zipper_mechanism.pdf}
+  \caption{The Double-Concave-Fan Half-Zipper mechanism for $k = 6$ ($n = 16$, exact integer instance \texttt{witness\_zipper\_clean\_k6\_n16.json}, $\dfree = 11 < 12 = \dhappy$). Breaking only the single happy edge $h = u_0 \ell_0$ (magenta) in Round~0 creates $ab$, unlocking simultaneous upper- and lower-chain peeling at 2~edges/round during Rounds~$1..3$, followed by the halfway split $ab \to u_3 \ell_3$ in Round~4 and independent concurrent clearing of the left and right halves during Rounds~$5..10$.}
+  \label{fig:zipper-mech}
+\end{figure}
+
+\begin{proof}
+Fix $k \ge 6$ and define the unperturbed $n = 2k + 4$ points:
+\begin{align*}
+  u_i &= (i,\; 3k^2 + i^2), & \ell_i &= (i,\; -(3k^2 + i^2)) && (0 \le i \le k), \\
+  a &= (k+1,\; 0), & b &= (-1,\; 0).
+\end{align*}
+Notice that the upper chain $U = (u_0, \dots, u_k)$ lies on the upward-curving parabola $y = 3k^2 + x^2$, and the lower chain $L = (\ell_0, \dots, \ell_k)$ lies symmetrically on $y = -(3k^2 + x^2)$.
+Let $P_{\mathrm{cor}}$ be the simple polygon with CCW boundary $(u_k, u_{k-1}, \dots, u_0, \ell_0, \ell_1, \dots, \ell_k, a)$.
+Because $\orient(u_{i+1}, u_i, u_{i-1}) = -2 < 0$ and $\orient(\ell_{i-1}, \ell_i, \ell_{i+1}) = -2 < 0$ for all $1 \le i \le k-1$, every interior chain vertex $u_1, \dots, u_{k-1}$ and $\ell_1, \dots, \ell_{k-1}$ is \emph{strictly reflex} in $P_{\mathrm{cor}}$.
+Moreover, $P_{\mathrm{cor}}$ is empty of $b$ (since $b$ lies strictly to the left of $u_0 \ell_0$).
+All strict orientation inequalities verified below are open conditions, so an arbitrarily small perturbation of the coordinates places $S_k$ in strict general position while preserving the sign of every non-zero determinant (and indeed exact integer perturbations work; see Table~\ref{tab:scaling}).
+
+\paragraph{Initial and target triangulations.}
+Let $T_{\mathrm{ext}}$ be any fixed triangulation of $\conv(S_k) \setminus \intr(P_{\mathrm{cor}})$ containing the triangle $\tri(b, \ell_0, u_0)$ immediately left of $h = u_0 \ell_0$.
+Define $T_0$ and $T_1$ to coincide with $T_{\mathrm{ext}}$ outside $P_{\mathrm{cor}}$ (so all $2k+3$ boundary edges of $P_{\mathrm{cor}}$---namely $h = u_0 \ell_0$, $a u_k$, $a \ell_k$, and all chain edges $u_i u_{i+1}, \ell_i \ell_{i+1}$---as well as $b u_0, b \ell_0$ and all exterior edges are happy edges):
+\begin{itemize}
+  \item Inside $P_{\mathrm{cor}}$, $T_0$ is the \emph{double fan from $a$}, containing all $2k$ interior diagonals $a u_0, \dots, a u_{k-1}$ and $a \ell_0, \dots, a \ell_{k-1}$ (forming $\tri(a, u_0, \ell_0)$ together with the side triangles $\tri(a, u_{i+1}, u_i)$ and $\tri(a, \ell_i, \ell_{i+1})$).
+  \item Inside $P_{\mathrm{cor}}$, $T_1$ seals $a$ behind $u_k \ell_k$ (forming $\tri(a, u_k, \ell_k)$) and triangulates the corridor $(u_0, \dots, u_k, \ell_k, \dots, \ell_0)$ by the alternating zig-zag of $2k$ diagonals:
+  \[
+    u_1 \ell_0,\; u_1 \ell_1,\; u_2 \ell_1,\; u_2 \ell_2,\; \dots,\; u_k \ell_{k-1},\; u_k \ell_k.
+  \]
+\end{itemize}
+
+\paragraph{Exact happy-preserving distance: $\dhappy(T_0, T_1) = 2k$.}
+In any happy-preserving parallel flip path from $T_0$ to $T_1$, every boundary edge of $P_{\mathrm{cor}}$ remains locked in every intermediate triangulation $T_t$, so $T_t$ restricts to a triangulation of $P_{\mathrm{cor}}$.
+Let $\degint(a, T_t)$ be the number of interior diagonals of $P_{\mathrm{cor}}$ incident to $a$ in $T_t$; we have $\degint(a, T_0) = 2k$ and $\degint(a, T_1) = 0$.
+
+Fix any triangulation $T_t$ of $P_{\mathrm{cor}}$ and examine the fan of triangles of $T_t$ incident to $a$, ordered clockwise from $a u_k$ to $a \ell_k$.
+For each such triangle $\tri(a, x, y)$ with edge $xy \in T_t$ inside $P_{\mathrm{cor}}$:
+if $x, y \in U$, then $xy$ must be a consecutive chain edge $u_r u_{r+1}$, because the concavity of $U$ places every non-consecutive chord $u_r u_s$ ($|r-s| \ge 2$) strictly outside $P_{\mathrm{cor}}$; symmetrically, if $x, y \in L$, then $xy$ must be a consecutive chain edge $\ell_s \ell_{s+1}$.
+Since all vertices of $U$ lie strictly above $y = 0$ and all vertices of $L$ lie strictly below $y = 0$, the angular fan around $a$ from $a u_k$ to $a \ell_k$ must consist of contiguous suffixes $a u_k, a u_{k-1}, \dots, a u_i$ and $a \ell_k, a \ell_{k-1}, \dots, a \ell_j$ meeting at a \emph{unique} bridge triangle $\tri(a, u_i, \ell_j)$ (with $0 \le i, j \le k$).
+
+Which interior diagonals of $P_{\mathrm{cor}}$ incident to $a$ are flippable in $T_t$?
+For any $i < r < k$, the diagonal $a u_r$ is flanked by $\tri(a, u_{r+1}, u_r)$ and $\tri(a, u_r, u_{r-1})$; their union $(a, u_{r+1}, u_r, u_{r-1})$ is strictly non-convex (reflex at $u_r$, since $\orient(u_{r+1}, u_r, u_{r-1}) = -2 < 0$), so $a u_r$ is \emph{unflippable}.
+Symmetrically, every $a \ell_s$ with $j < s < k$ is unflippable.
+Thus the \emph{only} flippable interior diagonals incident to $a$ in $T_t$ are $a u_i$ (if $i < k$) and $a \ell_j$ (if $j < k$).
+Crucially, both $a u_i$ and $a \ell_j$ belong to the \emph{same} bridge triangle $\tri(a, u_i, \ell_j)$.
+By triangle-disjointness, at most one of them can be flipped in any round $F_t$, so
+\[
+  \degint(a, T_{t+1}) \ge \degint(a, T_t) - 1
+\]
+for every $t$, forcing $\dhappy(T_0, T_1) \ge 2k$.
+Conversely, peeling $a u_0 \to u_1 \ell_0$, $a \ell_0 \to u_1 \ell_1$, $\dots$, $a \ell_{k-1} \to u_k \ell_k$ one per round reaches $T_1$ in exactly $2k$ happy-preserving rounds (convexity of every peel quadrilateral is verified in Phase~4 below). Hence $\dhappy(T_0, T_1) = 2k$.
+
+\paragraph{Unconstrained upper bound: $\dfree(T_0, T_1) \le \lceil 3k/2 \rceil + 2$.}
+Let $m := \lfloor k/2 \rfloor$ and execute the following four-phase schedule (illustrated in Figure~\ref{fig:zipper-mech} for $k = 6, m = 3$), which touches only edges inside $P_{\mathrm{cor}} \cup \tri(b, \ell_0, u_0)$ and breaks only the single happy edge $h = u_0 \ell_0$:
+\begin{enumerate}
+  \item \textbf{Phase 1 (Round 0 --- Split):} Flip $u_0 \ell_0 \to ab$ on the symmetric diamond $(u_0, b, \ell_0, a)$, which is strictly convex since $x_b = -1 < 0 < k+1 = x_a$ and $y(u_0) = 3k^2 > 0 > -3k^2 = y(\ell_0)$. This splits $\tri(a, u_0, \ell_0)$ into two \emph{disjoint} triangles $\tri(a, u_0, b)$ and $\tri(a, b, \ell_0)$.
+  \item \textbf{Phase 2 (Rounds $1, \dots, m$ --- Double-Sided Parallel Peel):}
+  In Round~$i$ ($1 \le i \le m$), simultaneously flip
+  \[
+    a u_{i-1} \to b u_i \quad\text{on } (a, u_i, u_{i-1}, b) \qquad\text{and}\qquad a \ell_{i-1} \to b \ell_i \quad\text{on } (a, b, \ell_{i-1}, \ell_i).
+  \]
+  These two quadrilaterals lie on opposite sides of $ab$ and are therefore triangle-disjoint. To verify strict CCW convexity of $(a, u_i, u_{i-1}, b)$ (with $y_r := 3k^2 + r^2$):
+  \begin{align*}
+    \orient(b, a, u_i) &= (k+2) y_i > 0, \\
+    \orient(u_{i-1}, b, a) &= (k+2) y_{i-1} > 0, \\
+    \orient(a, u_i, u_{i-1}) &= y_i + (k + 1 - i)(y_i - y_{i-1}) > 0, \\
+    \orient(u_i, u_{i-1}, b) &= y_i - (y_i - y_{i-1})(i + 1) = 3k^2 + i^2 - (2i-1)(i+1) \\
+                             &= 3k^2 - i^2 - i + 1 \ge 2k^2 - k + 1 > 0.
+  \end{align*}
+  By reflection across $y = 0$, $(a, b, \ell_{i-1}, \ell_i)$ is also strictly convex. Both quadrilaterals are empty of all other points of $S_k$.
+  After Round~$m$, the active front is $(a, u_m, b, \ell_m)$ with diagonal $ab$.
+  \item \textbf{Phase 3 (Round $m+1$ --- Halfway Cut):}
+  Flip $ab \to u_m \ell_m$ on $(a, u_m, b, \ell_m)$, which is strictly convex because $x_b = -1 < m < k+1 = x_a$ and $y(u_m) > 0 > y(\ell_m)$.
+  The new diagonal $u_m \ell_m$ partitions the active region into two interior-disjoint pockets:
+  \begin{itemize}
+    \item a \emph{left pocket} $P_L = (u_0, \dots, u_m, \ell_m, \dots, \ell_0, b)$ containing $b$'s fan of $2m$ diagonals $b u_1, \dots, b u_m, b \ell_1, \dots, b \ell_m$, bounded on the right by $\tri(b, \ell_m, u_m)$;
+    \item a \emph{right pocket} $P_R = (u_m, \dots, u_k, a, \ell_k, \dots, \ell_m)$ containing $a$'s remaining $2(k-m)$ diagonals $a u_m, \dots, a u_{k-1}, a \ell_m, \dots, a \ell_{k-1}$, bounded on the left by $\tri(a, u_m, \ell_m)$.
+  \end{itemize}
+  \item \textbf{Phase 4 (Next $2(k-m)$ rounds --- Independent Concurrent Clearing):}
+  Because $P_L$ and $P_R$ are interior-disjoint across $u_m \ell_m$, we execute one flip per round inside $P_L$ and one flip per round inside $P_R$ \emph{simultaneously}:
+  \begin{itemize}
+    \item Inside $P_L$ ($2m$ rounds): peel $b$'s fan right-to-left via $b \ell_m \to u_m \ell_{m-1}$, $b u_m \to u_{m-1} \ell_{m-1}$, $\dots$, $b \ell_1 \to u_1 \ell_0$, $b u_1 \to u_0 \ell_0$ (restoring $h = u_0 \ell_0$ in the $2m$-th step and producing the exact left half of $T_1$'s zig-zag). Every quadrilateral $(b, \ell_j, u_i, u_{i-1})$ ($j \in \{i, i-1\}$) is strictly convex: turns at $b$ and $\ell_j$ are positive since $x_b < 0 \le i-1, j$ and $y_r > 0$; the turn at $u_{i-1}$ is $\orient(u_i, u_{i-1}, b) > 0$ (verified in Phase~2); and the turn at $u_i$ is $\orient(\ell_j, u_i, u_{i-1}) = y_i + y_j - (y_i - y_{i-1})(i - j) \ge y_i + y_j - (2i-1) > 0$. The symmetric check holds for $(b, \ell_{j-1}, \ell_j, u_i)$.
+    \item Inside $P_R$ ($2(k-m)$ rounds): peel $a$'s fan left-to-right via $a u_m \to u_{m+1} \ell_m$, $a \ell_m \to u_{m+1} \ell_{m+1}$, $\dots$, $a \ell_{k-1} \to u_k \ell_k$ (producing the exact right half of $T_1$'s zig-zag). Every quadrilateral $(a, u_{i+1}, u_i, \ell_j)$ ($j \in \{i, i-1\}$) is strictly convex: turns at $a, \ell_j, u_{i+1}$ are positive as in Phase~2, and $\orient(u_{i+1}, u_i, \ell_j) = y_{i+1} + y_j - (y_{i+1} - y_i)(i + 1 - j) \ge 6k^2 - 2(2k-1) > 0$; symmetrically for $(a, u_i, \ell_j, \ell_{j+1})$.
+  \end{itemize}
+\end{enumerate}
+Since $m = \lfloor k/2 \rfloor \le k - m = \lceil k/2 \rceil$, Phase~4 finishes in $\max(2m, 2(k-m)) = 2(k-m)$ rounds, leaving the exact target triangulation~$T_1$.
+The total number of parallel rounds is
+\[
+  1 + m + 1 + 2(k - m) = 2k - \lfloor k/2 \rfloor + 2 = \lceil 3k/2 \rceil + 2.
+\]
+For $k \ge 6$, $\lceil 3k/2 \rceil + 2 < 2k$, with gap $\dhappy - \dfree \ge \lfloor k/2 \rfloor - 2$ and ratio $\dhappy / \dfree \ge 2k / (\lceil 3k/2 \rceil + 2) \to 4/3$.
+\end{proof}
+
+\paragraph{Exact computational verification of scaling ($k = 5,\dots,10$).}
+Using our independent Python PySAT verifier (\texttt{py-lab/zipper\_scaling\_probe.py} with \texttt{cadical195}), we realized exact integer general-position instances of the Half-Zipper family for $k = 5, 6, 7, 8, 9, 10$ ($n = 14, \dots, 24$, $h = 6$) and computed both $\dfree$ and $\dhappy$ \emph{exactly} (confirming UNSAT at depth $\dfree - 1$ and at happy depth $2k - 1$).
+As shown in Table~\ref{tab:scaling} and Figure~\ref{fig:scaling}, the exact unconstrained distance matches our closed-form upper bound $\lceil 3k/2 \rceil + 2$ with equality for every $k \in \{5,\dots,10\}$.
+
+\begin{table}[t]
+\centering
+\caption{Exact PySAT-verified scaling of the single-broken-edge Half-Zipper family (\texttt{artifacts/zipper\_scaling\_table.json}). For every $k \in \{5,\dots,10\}$, $\dfree$ equals $\lceil 3k/2 \rceil + 2$ and $\dhappy$ equals $2k$.}
+\label{tab:scaling}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$k$ & $n = 2k+4$ & $h$ & $m = \lfloor k/2 \rfloor$ & Interior happy & $\dfree(T_0, T_1)$ & $\dhappy(T_0, T_1)$ & Gap $\Delta$ \\
+\midrule
+5  & 14 & 6 & 2 & 17 & 10 & 10 & $0$ \\
+6  & 16 & 6 & 3 & 21 & 11 & 12 & $+1$ \\
+7  & 18 & 6 & 3 & 25 & 13 & 14 & $+1$ \\
+8  & 20 & 6 & 4 & 29 & 14 & 16 & $+2$ \\
+9  & 22 & 6 & 4 & 33 & 16 & 18 & $+2$ \\
+10 & 24 & 6 & 5 & 37 & 17 & 20 & $+3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figures/fig_scaling_plot.pdf}
+  \caption{Exact parallel flip distances $\dhappy(k) = 2k$ versus $\dfree(k) = \lceil 3k/2 \rceil + 2$ for the single-broken-edge Half-Zipper family across $k = 5,\dots,10$ ($n = 14,\dots,24$), illustrating the linear additive gap $\Delta(k) = \lfloor k/2 \rfloor - 2 = \Omega(n)$ and asymptotic $4/3$ ratio.}
+  \label{fig:scaling}
+\end{figure}
+
+%======================================================================
+\section{Discovery Methodology and Minimized 14-Point Witness}
+\label{sec:minimal}
+%======================================================================
+
+\subsection{Why Blind Search Failed and How ESHC Cracked the Problem}
+\label{subsec:discovery}
+
+It is worth documenting \emph{why} Conjecture~\ref{conj:main} resisted empirical falsification in CG:SHOP~2026~\cite{daFonseca2026shadoks} and in our own large-scale search campaigns:
+\begin{itemize}
+  \item \textbf{SAT evolutionary and structured sweeps (Campaigns 1--4):} Across over $2.5 \times 10^6$ non-convex instances ($n = 6,\dots,34$, $\ell^* \le 13$) drawn from perturbed double-chains, triple-chains, nested rotated shells, and evolutionary quad-blocking mutations, we found \textbf{zero} counterexamples.
+  \item \textbf{Exhaustive all-pairs bitset BFS (Campaign 5):} Using a 14-thread Rust bitset BFS engine across 48 tight non-convex point sets ($n = 10,\dots,14$), we exhaustively tested \textbf{$5.15 \times 10^9$ unordered} ($10.31 \times 10^9$ ordered) triangulation pairs---including $44.23 \times 10^6$ exact pairs at parallel distance $d \in \{6,7,8,9\}$ ($29.63 \times 10^6$ at $d=6$, $13.84 \times 10^6$ at $d=7$, $735{,}154$ at $d=8$, and $17{,}500$ at $d=9$)---and again found \textbf{zero} counterexamples.
+\end{itemize}
+
+The breakthrough came from pivoting from blind search to a sharper theoretical reduction.
+When a single happy edge $h = uv$ is absent during rounds $1,\dots,\ell-1$, the crossing sleeve $S_s(h)$ splits along $uv$ into a left half-polygon $P_L(s)$ and right half-polygon $P_R(s)$---each a simple, empty, weakly-visible polygon evolving via exterior triangle attachments (Type~I) and separated strictly convex ear-clips (Type~II), while crossing swaps (Type~III) leave $P_L(s)$ and $P_R(s)$ invariant.
+We formulated the \emph{Strict Empty Sleeve-Half Conjecture (ESHC)}, which posited that every Euclidean sleeve-half evolution $P_L(s)$ admits a synchronized triangulation schedule $\tau_L(s)$ with $d_p(\tau_L(s), \tau_L(s+1)) \le 1$.
+By replacing the sleeve with $\tau_L(s) \cup \tau_R(s)$, ESHC implies Conjecture~\ref{conj:main}.
+
+Instead of searching over full triangulation pairs, we attacked ESHC directly via \emph{Double-Sided Degree Pumping}: forcing a vertex $a$ inside $P_L$ to lose two fan diagonals per round via a splitter vertex $b$ across~$h$.
+Within \texttt{1.44\,s}, our Rust solver disproved ESHC on a 25-point sleeve ($L = 11, \chi_{\max} = 7$), exposing the exact double-concave-fan bottleneck.
+Lifting that ESHC failure back to full triangulations immediately yielded the Half-Zipper family---producing 12 counterexamples out of 23 tested geometries in \texttt{0.67\,s} (starting at $n = 16, \ell^* = 11$).
+
+\subsection{The Minimized 14-Point Witness}
+
+Starting from the 16-point Half-Zipper witness ($\ell^* = 11 < 12$), we applied greedy vertex pruning, target-prefix shortening, and orientation-preserving integer coordinate snapping.
+Allowing a small secondary pocket to collaborate with the main zipper compressed both the point count and the parallel flip distance down to $n = 14$ and $\ell^* = 8 < 9$ on a tiny $[0,90] \times [0,82]$ integer grid.
+
+\begin{theorem}[Minimized 14-Point Counterexample]
+\label{thm:minimal}
+Let $S_{14} = \{p_0, \dots, p_{13}\} \subset \mathbb{Z}^2$ be the 14-point integer set
+\begin{align*}
+  p_0 &= (90, 9), & p_1 &= (0, 71), & p_2 &= (1, 72), & p_3 &= (34, 78), & p_4 &= (46, 81), \\
+  p_5 &= (49, 82), & p_6 &= (22, 26), & p_7 &= (33, 23), & p_8 &= (41, 21), & p_9 &= (56, 17), \\
+  p_{10} &= (67, 12), & p_{11} &= (79, 6), & p_{12} &= (89, 0), & p_{13} &= (0, 54),
+\end{align*}
+and let $T_0, T_8$ be the two 32-edge triangulations of $S_{14}$ given by:
+\begin{align*}
+  T_0 &= \bigl\{
+    01, 02, 03, 04, 05, 06, 07, 08, 09, 0\,10, 0\,11, 0\,12, 12, 16, 1\,13, 23,
+    \\[-1pt]
+    &\qquad\; 24, 25, 34, 45, 67, 6\,11, 6\,12, 6\,13, 78, 79, 7\,11, 89, 9\,10, 9\,11, 10\,11, 11\,12
+  \bigr\}, \\
+  T_8 &= \bigl\{
+    05, 0\,12, 12, 13, 16, 18, 19, 1\,13, 23, 25, 34, 35, 39, 45, 49, 4\,10,
+    \\[-1pt]
+    &\qquad\; 5\,10, 5\,11, 5\,12, 67, 68, 6\,12, 6\,13, 78, 7\,12, 89, 8\,12, 9\,10, 9\,11, 9\,12, 10\,11, 11\,12
+  \bigr\}.
+\end{align*}
+Then $S_{14}$ is in strict general position (convex hull $(p_{13}, p_6, p_{12}, p_0, p_5, p_2, p_1)$, $h = 7$), $T_0$ and $T_8$ share 18 happy edges (7 hull and 11 interior), and
+\[
+  \dfree(T_0, T_8) = 8 \;<\; 9 = \dhappy(T_0, T_8).
+\]
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Explicit 8-round parallel flip path $T_0 \xrightarrow{F_0} \dots \xrightarrow{F_7} T_8$ for the 14-point witness $S_{14}$ (33 unit flips total). Each entry $uv \to xy$ flips diagonal $uv$ to $xy$ across the empty convex quadrilateral $(u,x,v,y)$. Four interior happy edges are temporarily broken: $(1,6)$ in $T_1..T_7$, $(2,3)$ in $T_2..T_7$, $(7,8)$ in $T_2..T_6$, and $(9,11)$ in $T_1..T_5$.}
+\label{tab:flips}
+\footnotesize
+\begin{tabular}{@{}crl@{}}
+\toprule
+Round & $|F_t|$ & Simultaneous unit flips $F_t$ \\
+\midrule
+$F_0$ & 4 & $(0,2)\!\to\!(1,3),\; (0,7)\!\to\!(6,8),\; \mathbf{(1,6)\!\to\!(0,13)},\; \mathbf{(9,11)\!\to\!(7,10)}$ \\
+$F_1$ & 5 & $(0,1)\!\to\!(3,13),\; (0,6)\!\to\!(8,13),\; \mathbf{(2,3)\!\to\!(1,4)},\; \mathbf{(7,8)\!\to\!(6,9)},\; (7,11)\!\to\!(6,10)$ \\
+$F_2$ & 4 & $(0,3)\!\to\!(4,13),\; (0,8)\!\to\!(9,13),\; (2,4)\!\to\!(1,5),\; (6,11)\!\to\!(10,12)$ \\
+$F_3$ & 3 & $(0,13)\!\to\!(4,9),\; (1,4)\!\to\!(3,5),\; (6,10)\!\to\!(7,12)$ \\
+$F_4$ & 3 & $(0,9)\!\to\!(4,10),\; (7,10)\!\to\!(9,12),\; (9,13)\!\to\!(4,8)$ \\
+$F_5$ & 3 & $(0,4)\!\to\!(5,10),\; (4,13)\!\to\!(3,8),\; (10,12)\!\to\!(9,11)$ \\
+$F_6$ & 5 & $(0,10)\!\to\!(5,11),\; (3,13)\!\to\!(1,8),\; (4,8)\!\to\!(3,9),\; (4,10)\!\to\!(5,9),\; (6,9)\!\to\!(7,8)$ \\
+$F_7$ & 6 & $(0,11)\!\to\!(5,12),\; (1,5)\!\to\!(2,3),\; (3,8)\!\to\!(1,9),\; (5,9)\!\to\!(4,10),\; (7,9)\!\to\!(8,12),\; (8,13)\!\to\!(1,6)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:flips} lists the complete 8-round parallel flip path $F_0, \dots, F_7$ (33 unit flips total), and Figure~\ref{fig:champion} displays all nine triangulations $T_0, \dots, T_8$.
+Observe the exact Half-Zipper anatomy compressed inside $S_{14}$:
+vertex $p_0$ plays the right fan apex $a$ (initially incident to 10 interior diagonals $01, \dots, 0\,11$), vertex $p_{13}$ plays the left splitter $b$, the upper chain is $p_1, p_2, p_3, p_4, p_5$, and the lower chain is $p_6, p_7, p_8, p_9, p_{10}, p_{11}, p_{12}$.
+In Round~0, breaking $(1,6) \to (0,13)$ splits $p_0$'s fan while $(0,2) \to (1,3)$ and $(0,7) \to (6,8)$ pre-peel one diagonal on each chain; in Rounds~1--2, $p_{13}$ sweeps simultaneously across both chains ($01 \to 3\,13$, $06 \to 8\,13$; then $03 \to 4\,13$, $08 \to 9\,13$); in Round~3, $(0,13) \to (4,9)$ cuts the corridor in half; and in Rounds~4--7, the left and right halves finish in parallel, restoring $(9,11)$ in Round~5, $(7,8)$ in Round~6, and $(2,3), (1,6)$ in Round~7.
+Every one of the four broken interior happy edges remains absent for at least five consecutive intermediate states (7, 6, 5, and 5 rounds, respectively), in full agreement with Theorem~\ref{thm:ell5}.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_champion_steps.pdf}
+  \caption{All nine triangulations $T_0, \dots, T_8$ along the explicit 8-round parallel flip path of the minimized 14-point witness $S_{14}$ (Theorem~\ref{thm:minimal}, $\dfree = 8 < 9 = \dhappy$). Happy edges are drawn in green (magenta dashed when broken in the next round, amber dotted while absent), flipped-out edges in vermilion dashed, and newly flipped-in edges in blue solid.}
+  \label{fig:champion}
+\end{figure}
+
+%======================================================================
+\section{Independent Verification and Kernel-Checked Lean~4 Proof}
+\label{sec:verification}
+%======================================================================
+
+To make Theorem~\ref{thm:minimal} indisputable, we verified the minimized 14-point witness through three completely independent software stacks and formalized the full disproof of Conjecture~\ref{conj:main} inside the Lean~4 theorem prover~\cite{Moura2021lean4}; all code, witnesses, and reproducible verification scripts are publicly available at \url{https://github.com/JPacoch/parallel-flip-happy-edge}.
+
+\subsection{Three-Way Independent Verification}
+
+\begin{enumerate}
+  \item \textbf{Rust engine (\texttt{rust-hunter}):} Replays $F_0,\dots,F_7$ via exact 64-bit integer predicates without SAT (checking all $\binom{14}{3} = 364$ triples strictly non-collinear, all 33 flipped quadrilaterals strictly convex and empty, and triangle-disjointness in every round), and independently runs both the Search CNF (with Theorem~1 crossing-number pruning from~\cite{daFonseca2026shadoks}) and the minimal Certification CNF via CaDiCaL.
+  \item \textbf{From-scratch Python PySAT verifier (\texttt{py-lab/verify\_independent.py}):} Independently re-implements exact integer geometry, triangulation validation, and SAT encoding using \texttt{cadical195}, confirming $\text{SAT}_{\mathrm{free}}(7) = \text{UNSAT}$, $\text{SAT}_{\mathrm{free}}(8) = \text{SAT}$, $\text{SAT}_{\mathrm{happy}}(8) = \text{UNSAT}$, and $\text{SAT}_{\mathrm{happy}}(9) = \text{SAT}$ (giving exact $\dfree = 8$ and $\dhappy = 9$).
+  \item \textbf{LRAT proof + Lean~4 kernel proof (\texttt{lean-cert}):} Formalizes all geometric definitions, proves the upper bound by direct kernel reflection, proves the one-way soundness of the certification CNF, and replays a trimmed LRAT UNSAT refutation~\cite{CruzFilipe2017lrat} inside Lean's trusted kernel.
+\end{enumerate}
+
+\subsection{Minimal Certification CNF and Zero-Decision UNSAT Certificate}
+
+Following da Fonseca, Feschet, and Gerard's SAT encoding~\cite{daFonseca2026shadoks}, our certification formula $\operatorname{certCNF}(S, T_0, T_1, \ell)$ introduces Boolean variables $e(t, \text{edge})$ for $0 \le t \le \ell$ and all $M = \binom{n}{2}$ point pairs, and $f(t, q)$ for $0 \le t < \ell$ and all $K$ valid directed empty convex quadrilateral flips $q = (u,v \to u',v')$.
+Crucially, to keep the formal soundness proof short and self-contained, $\operatorname{certCNF}$ \emph{omits} crossing-number pruning (Clause~7 of~\cite{daFonseca2026shadoks}) and pairwise conflict exclusions (Clause~6), retaining only:
+\begin{itemize}
+  \item \emph{Endpoints (C1):} unit clauses fixing $e(0, \cdot)$ to $T_0$ and $e(\ell, \cdot)$ to $T_1$;
+  \item \emph{Flip preconditions and effects (C2--C4):} $f(t, q)$ implies the old diagonal and all four boundary edges in $T_t$, the new diagonal and all four boundary edges in $T_{t+1}$, and $\neg e(t+1, \text{old}(q))$;
+  \item \emph{Frame axioms (C5):} any edge appearing or disappearing between $T_t$ and $T_{t+1}$ requires at least one corresponding flip variable $f(t, q)$ to be true;
+  \item \emph{Happy edge locks (H1--H2):} unit clauses $+e(t, h)$ for every $h \in T_0 \cap T_1$ and $-e(t, e')$ for every $e'$ strictly crossing some $h \in T_0 \cap T_1$ (valid by planarity of $T_t$).
+\end{itemize}
+For $S_{14}$ at $\ell = 8$, we have $M = 91$ edges and $K = 526$ directed flips (263 empty convex quadrilaterals), giving $9 \cdot 91 + 8 \cdot 526 = 5{,}027$ variables and $48{,}250$ clauses.
+The DIMACS output of Lean's \texttt{certCNF} matches Rust's \texttt{export-cert} bit-for-bit across all $48{,}251$ lines ($614{,}479$ bytes, 0-byte diff).
+
+Running \textbf{CaDiCaL~3.1.0}~\cite{Biere2024cadical} with \texttt{--lrat --no-binary --no-factor} (disabling extension variables) on this $48{,}250$-clause CNF produces a remarkable result: CaDiCaL refutes $\operatorname{certCNF}(S_{14}, T_0, T_8, 8)$ in \texttt{0.01\,s} with \textbf{0 decisions and 1 conflict}---meaning the impossibility of an 8-round happy-preserving path follows by \emph{pure unit propagation} (a pure-RUP proof with zero RAT steps).
+Running \texttt{lrat-trim} compresses CaDiCaL's $4{,}288$ derived clauses down to just \textbf{893 core CNF clauses} ($1.85\%$ of the formula) and \textbf{837 pure-RUP derivation steps} (\texttt{s VERIFIED}).
+
+\subsection{Self-Contained Lean~4 Kernel Formalization}
+
+Our Lean~4 project (\texttt{lean-cert/}, Lean~\texttt{v4.30.0}, zero Mathlib dependency) consists of five modules:
+\begin{itemize}
+  \item \texttt{Geom.lean}: exact \texttt{Int $\times$ Int} points, \texttt{orient2d}, strict general position, proper segment crossing, and empty convex quadrilateral predicates.
+  \item \texttt{Flip.lean}: valid triangulations (exact edge count $3n-3-h$, pairwise non-crossing, hull inclusion), triangle-disjoint parallel flips (permitting $F = \emptyset$), \texttt{ValidParallelPath}, and \texttt{HappyPreservingParallelPath}.
+  \item \texttt{Soundness.lean}: canonical \texttt{certCNF} construction and the formal one-way soundness theorem \texttt{no\_happy\_path\_le\_of\_unsat}: if $\operatorname{certCNF}(S, T_0, T_1, \ell)$ is unsatisfiable, then no happy-preserving parallel flip path of length $k \le \ell$ exists (padding any shorter path $k < \ell$ with no-op steps $F = \emptyset$).
+  \item \texttt{KernelLRAT.lean}: a fast, 100\% kernel-checked pure-RUP verifier (\texttt{unsat\_of\_rupTree}). At elaboration time, an untrusted tactic extracts the 893 backward-reachable core clauses and builds a binary-keyed trie \texttt{PTree} over positive binary keys \texttt{Pos} ($O(\log N)$ pure constructor-matching lookup and insertion, avoiding kernel array copies). Lean's kernel then verifies the entire 837-step RUP refutation directly via \texttt{decide +kernel}---avoiding \texttt{native\_decide} completely.
+  \item \texttt{Counterexample.lean}: instantiates $S_{14}, T_0, T_8$ and proves the main theorem:
+\end{itemize}
+\begin{quote}
+\small\ttfamily
+theorem parallel\_happy\_edge\_conjecture\_false :\\
+\hspace*{1em}$\exists$ (S : PointSet) (T$_0$ T$_1$ : Triangulation S) ($\ell$ : Nat),\\
+\hspace*{2em}ValidParallelPath S T$_0$ T$_1$ $\ell$ $\wedge$\\
+\hspace*{2em}$\forall$ k $\le$ $\ell$, $\neg$ $\exists$ p, HappyPreservingParallelPath S T$_0$ T$_1$ k p
+\end{quote}
+The upper bound \texttt{witness\_valid\_free\_path} is proved by kernel \texttt{decide}, and the lower bound \texttt{witness\_no\_happy\_path\_le\_8} composes \texttt{witness\_cert\_unsat} with \texttt{no\_happy\_path\_le\_of\_unsat}.
+A clean \texttt{lake build} completes in under two minutes, a comment-stripped audit confirms zero occurrences of \texttt{sorry}, \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{ofReduceBool}, or \texttt{trustCompiler}, and
+\[
+  \texttt{\#print axioms ParallelHappyEdge.parallel\_happy\_edge\_conjecture\_false}
+\]
+reports \emph{only} the three standard Lean axioms: \texttt{[propext, Classical.choice, Quot.sound]}.
+
+%======================================================================
+\section{Open Problems}
+\label{sec:open}
+%======================================================================
+
+Our results leave several natural open questions:
+\begin{enumerate}
+  \item \textbf{Exact minimum $n$ and $\ell^*$:} Theorem~\ref{thm:ell5} proves that every counterexample has $\dfree \ge 6$, while Theorem~\ref{thm:minimal} achieves $\dfree = 8$ on $n = 14$ points. Does a counterexample exist with $\dfree \in \{6, 7\}$ or with $n \le 13$ points? Our exhaustive check of $43.5 \times 10^6$ exact $d \in \{6, 7\}$ pairs across 48 tight non-convex configurations ($n = 10,\dots,14$) found none, suggesting that closing the gap between $\ell^* = 5$ and $\ell^* = 8$ (or finding an $\ell^* \in \{6,7\}$ witness) is an intriguing challenge.
+  \item \textbf{Supremum of the ratio $\dhappy / \dfree$:} Theorem~\ref{thm:zipper} shows $\sup (\dhappy / \dfree) \ge 4/3$ via a single splitter vertex~$b$. Can hierarchical or multi-splitter concave-fan constructions push the asymptotic ratio strictly above $4/3$---or even make $\dhappy / \dfree$ unbounded (e.g., $\Omega(\log n)$ or $\Omega(n / \log n)$, matching the $\Theta(n)$ parallel flip diameter versus $O(\log n)$ recursive halving)?
+  \item \textbf{Algorithmic impact on exact solvers:} Although locking happy edges is not universally sound for general point sets, Theorems~\ref{thm:convex} and~\ref{thm:ell5} certify that happy-edge locking is \emph{provably exact} on convex point sets and whenever a candidate lower bound exceeds $\dfree - 6$ (or for local subproblems of depth $\le 5$). Characterizing broader geometric classes (such as bounded reflex complexity or single-shell point sets) where Conjecture~\ref{conj:main} holds could yield provably sound pruning rules for CG:SHOP-scale parallel reconfiguration solvers.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

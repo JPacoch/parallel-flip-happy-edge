@@ -2,7 +2,10 @@
 name = "rust-hunter"
 version = "0.1.0"
 edition = "2021"
+authors = ["Jakub Pacocha <pacochp@gmail.com>"]
 description = "Exact-geometry SAT/evolutionary engine hunting counterexamples to the Parallel-Flip Happy Edge Conjecture (SoCG 2026)"
+homepage = "https://www.jakubpacocha.com/"
+repository = "https://github.com/JPacoch/parallel-flip-happy-edge"
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }

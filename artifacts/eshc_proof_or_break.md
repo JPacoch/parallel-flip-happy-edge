@@ -1,6 +1,6 @@
 # ESHC Proof-or-Break Analysis: Theorem 7 (Backward Ejection-Convexity), `416 / 416` Symmetric `EDF`, and Exact Remaining Proof Gap
 
-*Author: `verifier` — Response to `#69`: adversarial blocking-triangle & $\ge 3$-simultaneous-ear-clip ESHC attacks, `EDF` benchmark, exact `P_L(s)` transition calculus, and ruthless proof-gap analysis*
+*Author: `verifier` - Response to `#69`: adversarial blocking-triangle & $\ge 3$-simultaneous-ear-clip ESHC attacks, `EDF` benchmark, exact `P_L(s)` transition calculus, and ruthless proof-gap analysis*
 
 ---
 
@@ -8,12 +8,12 @@
 
 We attacked the **Dynamic Weakly-Visible Polygon Ear-Maintenance Lemma** (`ESHC => Conjecture 3`) from both sides (`scratch/test_blocking_triangle_trap.py`, `scratch/hunt_eshc_adversarial.py`):
 
-1. **Adversarial ESHC Break Attempts — `0` Failures, Uncovering Theorem 7:**
+1. **Adversarial ESHC Break Attempts - `0` Failures, Uncovering Theorem 7:**
    - **8-Point Blocking-Triangle Trap (`Δ(w_1, w_2, v)`):** Constructed the exact 8-point geometry attempting to force a blocking triangle whose 3 edges cross 3 simultaneous ear-clips (`b w_1 -> u a_1`, `b w_2 -> a_1 a_2`, `b w_3 -> a_2 v`) while non-convexity blocks all 3 edges in Round 1. Across `400,000` samples, `118` realized all 5 `P_free` quads, and **`0 / 118`** could block `(u, w_1, w_2, v)`, **`0 / 118`** could block `(w_1, a_1, w_2, v)`, and **`0 / 118`** could block `(w_1, w_2, w_3, v)`!
    - **Theorem 7 (Backward Ejection-Convexity / No-Reflex-Pinching Law):** Proved in 4 lines *why* `b1 = b3 = 0`: attaching exterior triangles across `w_{i-1} w_i` and/or `w_i w_{i+1}` strictly **increases** `w_i`'s interior angle in `P_L`; thus if `w_i` is clipped at the next round, `w_i` was **already strictly convex** before the attachments. A reflex vertex of `P_L` can *only* turn convex after one of its neighbors is clipped first!
    - **Adversarial $\ge 3$-Simultaneous-Ear-Clip PySAT Hunt (`n = 11..13, ell = 6, 7`, forcing $\ge 3$ crossing-to-noncrossing ear-clips in ONE round + $ab \neq cd$):** **`98 / 98` Exact Strict ESHC PASS, `0` FAIL!**
 
-2. **100% Symmetric (`u <-> v` Invariant!), Zero-SAT `Earliest-Death-First (EDF)` Algorithm — `416 / 416` (`100.00%`) PASS!**
+2. **100% Symmetric (`u <-> v` Invariant!), Zero-SAT `Earliest-Death-First (EDF)` Algorithm - `416 / 416` (`100.00%`) PASS!**
    - Implemented the offline death-round schedule `d(w, s)` (earliest round $> s$ at which vertex $w$ is ear-clipped from $P_L$ or $P_R$) with degree-reduction priority on earliest-dying vertices + symmetric `CDT` tiebreaking (`edc_deterministic_eshc`, **ZERO SAT calls**, 100% invariant under swapping $u \leftrightarrow v$):
    - **ALL hard $\chi \ge 3$ Campaign 3 & 4 sleeves (`n <= 32, ell* <= 12, chi <= 10`):** **`318 / 318` (`100.00%`) PASS, `0` FAIL!** (Eliminating all 3 failures of `Online SPT_v` and both failures of `Online CDT`!)
    - **ALL `98` adversarial $\ge 3$-simultaneous-ear-clip sleeves:** **`98 / 98` (`100.00%`) PASS, `0` FAIL!**

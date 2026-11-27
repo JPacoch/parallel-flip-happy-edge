@@ -428,7 +428,7 @@ def test_explicit_t1s(
             continue
         tested += 1
         # Check SAT_happy(2k-1) first (we expect UNSAT because of the 2k lower bound!)
-        # Actually check SAT_free(2k-1) FIRST — super fast!
+        # Actually check SAT_free(2k-1) FIRST - super fast!
         rf_lt = solve_sat_depth(ctx, t0, t1, 2 * k - 1, preserve_happy=False, verify_model=False)
         if rf_lt.sat:
             # WHOA! d_free <= 2k-1! Find exact d_free and test SAT_happy(d_free)!

@@ -810,7 +810,7 @@ fn build_structured_c5_curriculum(
     let mut out: Vec<(String, PointSet)> = Vec::new();
 
     // 1. Ultra-tight Hurtado–Noy–Urrutia Double-Circles: 2x7 (n=14), 2x8 (n=16), 2x7+1 (n=15), 2x6+1..2 (n=13..14)
-    // Exact integer unit circle (radius 10_000) for 14-gon (2x7) and 16-gon (2x8) — zero floating point!
+    // Exact integer unit circle (radius 10_000) for 14-gon (2x7) and 16-gon (2x8) - zero floating point!
     const DIR14: [(i64, i64); 14] = [
         (10000, 0),
         (9010, 4339),
@@ -1045,7 +1045,7 @@ fn build_structured_c5_curriculum(
         }
     }
 
-    // 4. Deep-Bow 3-Wing Pseudotriangles (h = 3, n = 12..15) — deep inward bow keeps |T(S)| small!
+    // 4. Deep-Bow 3-Wing Pseudotriangles (h = 3, n = 12..15) - deep inward bow keeps |T(S)| small!
     for n in n_min.max(12)..=n_max.min(15) {
         for rep in 0..6 {
             let corners = [Point::new(0, 2400), Point::new(-2150, -1450), Point::new(2150, -1450)];

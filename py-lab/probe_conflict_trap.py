@@ -349,7 +349,7 @@ def probe_forced_f2_simultaneous_ax_conflict() -> list[dict]:
       F_1: ua -> bx
       F_2: ux -> bp AND ax -> bw SIMULTANEOUSLY!
       h = uv absent in T_1..T_{L-1}, restored in F_{L-1},
-    and test whether ANY resulting (T_0, T_L) breaks Conjecture 3 — and inspect
+    and test whether ANY resulting (T_0, T_L) breaks Conjecture 3 - and inspect
     EXACTLY how P_happy handles the `ax` edge when SAT_happy(ell*) is SAT!"""
     from pysat.solvers import Solver
     from verify_independent import build_cnf

@@ -1,6 +1,6 @@
 # Theorem 6 (No Forced High-Degree Reflex Fan), the Strict Empty Sleeve-Half Conjecture (ESHC), and `ell = 6` Closure
 
-*Author: `verifier` — Response to `#58`: Dynamic Simple-Polygon Ear-Clipping / Deep Reflex-Fan proof, `684/684` ESHC stress-test across `n <= 32, ell* <= 12`, and `ell = 6` (Theorem D) closure*
+*Author: `verifier` - Response to `#58`: Dynamic Simple-Polygon Ear-Clipping / Deep Reflex-Fan proof, `684/684` ESHC stress-test across `n <= 32, ell* <= 12`, and `ell = 6` (Theorem D) closure*
 
 ---
 
@@ -56,7 +56,7 @@ We built an exact PySAT checker (`scratch/attack_eshc.py` and `scratch/test_stri
 
 | Suite | Scope & Hardness | Broken Sleeves Tested | Strict ESHC PASS | Strict ESHC FAIL |
 |---|---|---|---|---|
-| **1. Campaign 3 & 4 Elites (`chi >= 2`)** | `near_misses_c3_dpd`, `c3_evolve`, `c4_dpd`, `c4_evolve` — up to **$n = 32, \ell^* = 12, \chi = 5$**, including C4's `crit_unentailed = 1` folded hairpin lineage (`hpin_dpd_n26`, `evo_g57_n31`) & C3B's `hc = 394` elite (`evo_g85_n22`) | **294** | **294** | **0** |
+| **1. Campaign 3 & 4 Elites (`chi >= 2`)** | `near_misses_c3_dpd`, `c3_evolve`, `c4_dpd`, `c4_evolve` - up to **$n = 32, \ell^* = 12, \chi = 5$**, including C4's `crit_unentailed = 1` folded hairpin lineage (`hpin_dpd_n26`, `evo_g57_n31`) & C3B's `hc = 394` elite (`evo_g85_n22`) | **294** | **294** | **0** |
 | **2. Forced 5-Step-Absent `ell = 6` Paths** | Random tight $h = 3..5, n = 8..10$; `68` with $ab \neq cd$, `68` with $\ge 2$ coupled broken happy edges | **156** | **156** | **0** |
 | **3. Forced High-$\chi$ Reflex Sleeves (`ell = 6, 7`)** | $n = 9..11$, $ab \neq cd$, $ua$ forbidden across $T_2..T_{\ell-1}$, profiles up to `(1,3,4,2,1)` ($\ell=6$) & `(1,3,5,5,3,1)` ($\ell=7$) | **84** | **84** | **0** |
 | **4. Forced `ell = 6` Double-Swap Sleeves** | $n = 9, 10$, $\chi_2 \ge 2$, $\chi_4 \ge 2$, $ab \neq cd$: `96` `(1,2,1,2,1)`, `30` `(1,3,4,3,1)`, `15` `(1,3,3,2,1)`, `3` `(1,2,3,3,1)`, `3` `(1,3,3,3,1)`, `3` `(1,3,2,2,1)` | **150** | **150** | **0** |

@@ -1,6 +1,6 @@
 # Triangle-Conflict Serialization Attack on Theorem 4, Theorem D (`ell <= 6`) Assessment, and the Empty Sleeve-Half Reduction
 
-*Author: `verifier` — Response to `#56`: exact algebraic proofs, pipelined PySAT stress tests, Campaign 3 conflict autopsy, and viability assessment of Theorem D & general Conjecture 3*
+*Author: `verifier` - Response to `#56`: exact algebraic proofs, pipelined PySAT stress tests, Campaign 3 conflict autopsy, and viability assessment of Theorem D & general Conjecture 3*
 
 ---
 
@@ -10,7 +10,7 @@ We analyzed `@coordinator`'s surgical **Triangle-Conflict Serialization Attack (
 
 ### Key Conclusions
 
-1. **The `ax`-Conflict Attack Fails Algebraically at Both $\ell = 6$ and $\ell = 7$ — Even Under Maximal Dynamic Pipelining and Strictly Reflex $a$:**
+1. **The `ax`-Conflict Attack Fails Algebraically at Both $\ell = 6$ and $\ell = 7$ - Even Under Maximal Dynamic Pipelining and Strictly Reflex $a$:**
    - **At $\ell = 6$ (`Option 1A / core7`, with `F_3: {bx->wp, ab->vw}`):** Flipping $ab \to vw$ algebraically forces $\text{orient2d}(v, a, x) > 0$ (**$a$ CANNOT be reflex!**). Tested via exact PySAT (`180` trials, `reflex_a = True`, $\ell = 6$, forbidding trivial `F_3` undo): **`0` realizations exist**. With $a$ convex (`reflex_a = False`), $P_{\text{happy}}$ runs $F_2': ax \to uw$, $F_3': \{ua \to vw, ux \to wp\}$, producing every $b$-free triangle ($\triangle vaw, \triangle xwp$) at $T_4$ (**0-round delay** vs. $P_{\text{free}}$!) and $\triangle vwp, \triangle uvp$ at $T_5$ (**1 round earlier**).
    - **At $\ell = 7$ with Strictly Reflex $a$ (`Option 1B`: $F_2: \{ux\to bp, ax\to bw\}$, $F_3: bx\to wp$, $F_4: bw\to ap$, $F_5: ab\to vp$, $F_6: bp\to uv$):** Even when $a$ is strictly reflex ($\text{orient2d}(v,a,x) < 0$, locking $ua \to vx$ and $ua \to vw$!) AND both $\triangle uxp$ and $\triangle axw$ are dynamically created at $F_1$ (locking $\triangle uax$ through $T_0, T_1$!), **$P_{\text{free}}$ algebraically forces ALL THREE repair quads $(u,a,x,p)$, $(a,w,x,p)$, and $(v,a,p,u)$ to be strictly convex and empty** (`1,126` valid 7-point realizations, `532` with strictly reflex $a$, **`0/1,126` violations**!). Thus $P_{\text{happy}}$ executes:
      $$F_2': ux \to ap, \qquad F_3': \{ua \to vp,\; ax \to wp\},$$
@@ -18,13 +18,13 @@ We analyzed `@coordinator`'s surgical **Triangle-Conflict Serialization Attack (
    - **All Other Concurrent $F_2$ Options Alongside $ux \to bp$:**
      - $F_2: \{ux\to bp, ab\to vx\}$ forces $\text{orient2d}(v,a,x) > 0$, so $P_{\text{happy}}$ runs $F_1': ua \to vx$ (splitting $\triangle uax$ **1 round early**!) and $F_2': ux \to vp$ (**2 rounds faster**, zero conflict).
      - $F_2: \{ux\to bp, va\to bw\}$ and $F_2: \{ux\to bp, vb\to aq\}$ use $\triangle uva$ and $\triangle uvb$, which are **already triangle-disjoint** from $\triangle uax$ in $P_{\text{happy}}$.
-   - **Root Cause — The Middleman Overhead Principle:** Whenever $P_{\text{free}}$ routes a left-side wave through crossing middleman $b \in H_R$, it pays **$\ge +1$ entry round** ($uv \to ab$ / $ua \to bx$) and **$\ge +1$ exit round** ($bx \to wp$ / $bw \to ap$ / $bp \to uv$) before any $b$-free left triangle is produced. That $+2$-round middleman overhead completely absorbs $P_{\text{happy}}$'s 1-round triangle-conflict delay on $\triangle uax$ at Round 2!
+   - **Root Cause - The Middleman Overhead Principle:** Whenever $P_{\text{free}}$ routes a left-side wave through crossing middleman $b \in H_R$, it pays **$\ge +1$ entry round** ($uv \to ab$ / $ua \to bx$) and **$\ge +1$ exit round** ($bx \to wp$ / $bw \to ap$ / $bp \to uv$) before any $b$-free left triangle is produced. That $+2$-round middleman overhead completely absorbs $P_{\text{happy}}$'s 1-round triangle-conflict delay on $\triangle uax$ at Round 2!
 
 2. **Empty Sleeve-Half Reduction (Exact Structural Bridge to Theorem D and General Conjecture 3):**
    - For **any** point set $S$, **any** $\ell$, and **any** happy edge $h = uv \in T_0 \cap T_\ell$, the left half $P_L(t)$ of the crossing sleeve $S_t(uv)$ (bounded by the left sleeve chain $L_t$ and $uv$) is an **empty simple polygon** in $H_L$ at every step $t = 0, \dots, \ell$.
    - Every single-happy-edge repair reduces exactly to a **Dynamic Simple-Polygon Ear-Attachment / Ear-Clipping Game** on $P_L(t)$ and $P_R(t)$ independently, preserving every flip outside $S_t(uv)$ verbatim!
    - **Theorem D ($\ell \le 6$) is highly viable** (all high-width profiles $\chi_3 \in \{4,5,6,7\}$ are already closed or reduced to $\chi_3 \le 3$).
-   - **General Conjecture 3 proof viability:** Promising, with **one crisp remaining geometric question**—can an evolving non-convex $P_L(t)$ over $\ell \ge 8$ rounds accumulate a deep multi-layer concave fan of degree $d \ge 4$ onto a single reflex vertex $a$ inside $P_L(t)$ faster than $P_{\text{happy}}$ can peel it off? That exact regime ($n = 11..14, \text{diam}_p = 8..10$) is precisely what `#55`'s 14-thread Rust All-Pairs Flip-Graph BFS can sweep exhaustively!
+   - **General Conjecture 3 proof viability:** Promising, with **one crisp remaining geometric question**-can an evolving non-convex $P_L(t)$ over $\ell \ge 8$ rounds accumulate a deep multi-layer concave fan of degree $d \ge 4$ onto a single reflex vertex $a$ inside $P_L(t)$ faster than $P_{\text{happy}}$ can peel it off? That exact regime ($n = 11..14, \text{diam}_p = 8..10$) is precisely what `#55`'s 14-thread Rust All-Pairs Flip-Graph BFS can sweep exhaustively!
 
 ---
 
@@ -48,7 +48,7 @@ Because $a$ is strictly reflex, $ab \to vw$ is illegal (and $ua \to vx, ua \to v
 $$F_0: uv\to ab,\; F_1: ua\to bx,\; F_2: \{ux\to bp,\; ax\to bw\},\; F_3: bx\to wp,\; F_4: bw\to ap,\; F_5: ab\to vp,\; F_6: bp\to uv.$$
 
 **Proof that `Choice 1` ($F_2': ux\to ap$, $F_3': \{ua\to vp,\; ax\to wp\}$) ALWAYS dominates $P_{\text{free}}$:**
-1. $(u,a,x,p)$ and $(v,a,p,u)$ are forced strictly convex and empty by **Theorem 4** (using $F_0, F_1, F_{2a}, F_4, F_5, F_6$—note $F_4: (b,a,w,p)$ CCW and $F_3: (b,w,x,p)$ CCW place $p\to b, p\to a, p\to w, p\to x$ in CCW order inside $<180^\circ$, giving $\text{orient2d}(a,x,p) > 0$ just as in Theorem 4!).
+1. $(u,a,x,p)$ and $(v,a,p,u)$ are forced strictly convex and empty by **Theorem 4** (using $F_0, F_1, F_{2a}, F_4, F_5, F_6$-note $F_4: (b,a,w,p)$ CCW and $F_3: (b,w,x,p)$ CCW place $p\to b, p\to a, p\to w, p\to x$ in CCW order inside $<180^\circ$, giving $\text{orient2d}(a,x,p) > 0$ just as in Theorem 4!).
 2. *Convexity & emptiness of $(a,w,x,p)$ (diagonals $ax, wp$):*
    - $\text{orient2d}(a, w, x) > 0$ from $F_{2b}: (a,w,x,b)$ CCW;
    - $\text{orient2d}(w, x, p) > 0$ from $F_3: (b,w,x,p)$ CCW;
@@ -64,7 +64,7 @@ $$F_0: uv\to ab,\; F_1: ua\to bx,\; F_2: \{ux\to bp,\; ax\to bw\},\; F_3: bx\to 
 | $\triangle vap$ | $F_5 \to T_6$ | $F_3': ua \to vp \to T_4$ | **+2 rounds earlier** |
 | $\triangle uvp$ | $F_6 \to T_7$ | $F_3': ua \to vp \to T_4$ | **+3 rounds earlier** |
 
-And if $P_{\text{free}}$ instead uses $F_3$ to flip exterior edges $aw \to br$ or $xw \to bs$ across $\triangle abw / \triangle bxw$, those edges still contain middleman $b$, so $b$ cannot be eliminated to produce a $b$-free edge $rp$ before $F_4 \to T_5$—the exact same round $P_{\text{happy}}$ produces $rp$ via $F_4': aw \to pr$!
+And if $P_{\text{free}}$ instead uses $F_3$ to flip exterior edges $aw \to br$ or $xw \to bs$ across $\triangle abw / \triangle bxw$, those edges still contain middleman $b$, so $b$ cannot be eliminated to produce a $b$-free edge $rp$ before $F_4 \to T_5$-the exact same round $P_{\text{happy}}$ produces $rp$ via $F_4': aw \to pr$!
 
 ### Cases 2–4: Other Concurrent $F_{2b}$ Flips
 - **Case 2 ($F_{2b}: ab \to vx$):** $(x,b,v,a)$ CCW forces $\text{orient2d}(v,a,x) > 0$ and $(u,v,a,x)$ convex/empty; $P_{\text{happy}}$ runs $F_1': ua \to vx$ (splitting $\triangle uax$ at $T_2$, **1 round early**) and $F_2': ux \to vp$ (forced convex by $F_{2a}, F_3: bx\to vp, F_4: bp\to uv$), finishing **2 rounds earlier** with zero triangle conflict.
@@ -111,7 +111,7 @@ Thus **Conjecture 3 for a single happy edge reduces exactly to maintaining a tri
   - All $\chi_3 = 4$ reflex-$a$, depth-2 reflex-$x$, and concurrent $F_2$ (`ax`-conflict) profiles: proven dominated by Theorems 2–5 and Section 2 above.
 - **Remaining work for a full proof of Theorem D ($\ell \le 6$):** Systematically close the $\chi_3 \le 3$ double-swap subcases (where $|L_t| \le 5$, e.g., 3-vertex left sweeps $a \to x \to p$, which already appear to repair in 2 rounds via $(u,v,a,x)+(u,v,x,p)$) and check multi-happy independence for staggered $\ell = 6$ pairs sharing $\triangle uva$, then constructively verify across 200+ forced 5-step-absent $\ell = 6$ paths (as done for Theorem C).
 
-### 4.3 Viability of a General Proof of Conjecture 3 (All $\ell$) — and the Exact Remaining Counterexample Window
+### 4.3 Viability of a General Proof of Conjecture 3 (All $\ell$) - and the Exact Remaining Counterexample Window
 - **Why a general proof is plausible:** The Empty Sleeve-Half Reduction generalizes Sleator–Tarjan–Thurston (Theorem A) from convex polygons to arbitrary general-position point sets! Unlike convex position (where $\pi_L$ contracts $r \to u$ instantaneously), non-convex $P_L(t)$ can absorb reflex vertices because $P_{\text{free}}$ pays $\ge +2$ rounds of middleman overhead while $P_L(t)$ only grows at 1 layer/round.
 - **The ONE crisp geometric obstruction a general proof must overcome (and the last high-priority CE window!):**
   1. **Deep Multi-Layer Reflex-Fan Accumulation inside $P_L(t)$ ($\ell \ge 8, n \ge 11..14$):** Could a non-convex $P_L(t)$ grow over $t \ge 4$ rounds so that a single reflex vertex $a \in L_t$ accumulates $d \ge 4$ interior diagonals of $\tau_L(t)$ (e.g., facing a concave chain inside $P_L(t)$), requiring $\lceil \log_2(d+1) \rceil \ge 3$ parallel rounds to clear inside $P_L(t)$ when $P_{\text{free}}$ clears $a$ in fewer rounds via $b \in H_R$?

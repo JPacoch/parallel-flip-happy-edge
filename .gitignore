@@ -55,3 +55,18 @@ artifacts/plot_*
 # Comment out any line below if you also want to archive the exploratory probes.
 # ==============================================================================
 
+
+# ==============================================================================
+# LaTeX build outputs (keep paper/main.tex, paper/references.bib,
+# paper/figures/*.pdf, and paper/main.pdf tracked)
+# ==============================================================================
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/figures/*.png

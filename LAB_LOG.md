@@ -1,15 +1,6 @@
-# Lab Log — Parallel-Flip Happy Edge Conjecture (SoCG 2026)
+# Lab Log - Parallel-Flip Happy Edge Conjecture (SoCG 2026)
 
 ## Phase 0: Environment Audit & Tooling Setup
-
-### Host / WSL2 Environment
-- **Workspace (`pwd`):** `/home/pacocha/personal/parallel-flip_happy_edge`
-- **Kernel / OS:** `Linux sandbox 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 GNU/Linux`
-- **CPU cores (`nproc`):** `16`
-- **Worker thread cap:** `max(1, nproc - 2) = 14`
-- **Memory (`free -h`):**
-  - RAM: `15Gi` total (`1.6Gi` used, `12Gi` free, `13Gi` available)
-  - Swap: `4.0Gi` total (`0B` used)
 
 ### Pre-installed System Toolchains
 - `rustc`: `1.100.0 (0ef1bc386 2026-11-09)`
@@ -70,7 +61,7 @@
 
 ## Phase 1: Verification Oracles, Mathematical Analysis & Lean 4 Pipeline
 
-### Gate 1 — 4-Way Oracle Cross-Verification (`PASS`, 0 discrepancies)
+### Gate 1 - 4-Way Oracle Cross-Verification (`PASS`, 0 discrepancies)
 - **Rust Research Engine (`rust-hunter/`):**
   - Exact `i64`/`i128` checked `orient2d` geometry (zero floating point), strict general position, empty convex quadrilateral enumeration, rigorous triangulation maximality checks, independent non-SAT parallel flip verifier (`F = empty` no-op supported), exact BFS oracle.
   - Strict separation of **Search CNF** (Shadoks Clauses 1–5 both directions + Clause 6 pairwise flip exclusion + Clause 7 Theorem 1 crossing-number bound $\chi_0 < 2^i, \chi_1 < 2^{\ell - i}$) vs **Certification CNF** (minimal Clauses 1–5 + happy-edge unit clauses H1 + crossing-happy exclusion H2; no C6/C7).
@@ -106,7 +97,7 @@
 
 ### Campaign 1 (`14` threads, `0` budget timeouts, `0` counterexamples found yet)
 
-#### Campaign 1A — Tier B Small Non-Convex Sweep (`n = 8..14`, `105.00s`)
+#### Campaign 1A - Tier B Small Non-Convex Sweep (`n = 8..14`, `105.00s`)
 - **Evaluated:** `1,958,772` instances (`18,654.3 inst/s`), `0` timeouts, `0` counterexamples.
 - **$\ell^*$ distribution:**
   - $\ell^* = 1$: `258,093` | $\ell^* = 2$: `400,159` | $\ell^* = 3$: `551,275` | $\ell^* = 4$: `469,981`
@@ -114,7 +105,7 @@
   - Summary: `1,021,256` with $\ell^* \in \{3, 4\}$; **`279,264`** checked with $\ell^* \ge 5$; **`194,699`** with $\ge 4$ consecutive broken happy rounds.
 - **Output:** Top 50 near-misses saved to `artifacts/near_misses_c1_sweep.json`.
 
-#### Campaign 1B — Tier C Evolutionary Hunt (`n = 12..22`, `158` generations, `210.06s`)
+#### Campaign 1B - Tier C Evolutionary Hunt (`n = 12..22`, `158` generations, `210.06s`)
 - **Seeds:** `artifacts/seeds_tier_a.json`, `artifacts/near_misses_pilot.json`, `artifacts/near_misses_c1_sweep.json`.
 - **Evaluated:** `40,446` instances (`192.5 inst/s`), `38,404` checked with $\ell^* \ge 5$ (`95.0%`), `37,825` with $\ge 4$ consecutive broken happy rounds (`93.5%`), `0` timeouts, `0` counterexamples.
 - **$\ell^*$ distribution:**
@@ -154,13 +145,13 @@
 ### Campaign 2 (`14` threads, `0` timeouts, `0` counterexamples, #38)
 Upgrades first (#32): combinatorial dedup, incremental `failed()` and UNSAT-core hitlist, critical-gap-quad metrics, targeted core-destruction mutations, and the constructive Break-Cross-Restore generator. `cargo test` 20/20 passed.
 
-#### Campaign 2A — Break-Cross-Restore `construct` (`n = 9..20`, `L = 5..10`, `180.03s`)
+#### Campaign 2A - Break-Cross-Restore `construct` (`n = 9..20`, `L = 5..10`, `180.03s`)
 - **Synthesized and checked:** `307,580` valid `L >= 5` paths (`1,708.5 paths/s`), 0 timeouts, 0 CEs.
 - **`L` distribution:** 5: 8,848 | 6: 43,421 | 7: 57,403 | 8: 46,342 | 9: 46,177 | 10: 44,713 | 11: 37,527 | 12: 23,149
 - **Structural hits:** `core_hits = 161,744` (52.6%), `crit_nontriv = 1,697`, `crit_unentailed = 5` (all at `ell* <= 4`, so none at `ell* >= 5`).
 - **Output:** top 80 distinct `|Core| = 1` elites in `artifacts/near_misses_c2_construct.json`.
 
-#### Campaign 2B — Core-Guided Tier C Evolution (`n = 12..22`, `141` generations, `210.09s`)
+#### Campaign 2B - Core-Guided Tier C Evolution (`n = 12..22`, `141` generations, `210.09s`)
 - **Seeded from 6 pools.** Evaluated `31,846` (`151.6 inst/s`), `23,240` with `ell* >= 5`, `22,934` with `long4`, 0 timeouts, 0 CEs.
 - **`ell*` distribution:** 1: 225 | 2: 1,303 | 3: 3,813 | 4: 3,265 | 5: 2,745 | 6: 2,280 | 7: 1,666 | 8: 2,179 | 9: 4,635 | 10: 8,036 | 11: 1,676 | 12: 14 | 13: 9
 - **Top 50 saved** to `artifacts/near_misses_c2_evolve.json`: 50/50 with `core_exists` (`min |Core| = 1`) and `crit_nontriv >= 6` (up to 7), yet `crit_unentailed = 0` across all 31,846 evaluations.
@@ -206,7 +197,7 @@ Upgrades first (#32): combinatorial dedup, incremental `failed()` and UNSAT-core
 ### Campaign 3 (`14` threads, `0` timeouts, `0` counterexamples, #48)
 Upgrades (`rust-hunter/`, `22/22` unit tests PASS): raised Theorem C filters (`min_ell = 6`, `consec >= 5`, `crit_nontriv` cap `16`), added reflex-sleeve & radial reflex-pinwheel generators, and added `construct-dpd` explicitly tracking `chi_max`, reflex-unlock starts, full detachment `{c,d} ∩ {a,b} = ∅`, and staggered multi-happy waves. Cross-checked `artifacts/seeds_reflex_sleeve.json`: `21/21` at `ell* = 7`, `5` `crit_nontriv = 1`, `0` CEs.
 
-#### Campaign 3A — `construct-dpd` (`180.04s`, `14` threads, `n = 8..22`, `L = 6..11`)
+#### Campaign 3A - `construct-dpd` (`180.04s`, `14` threads, `n = 8..22`, `L = 6..11`)
 - **Valid paths checked:** `108,217` (`601.1 paths/s`, `0` timeouts, `0` CEs).
 - **`L` distribution:** `6: 12,739 | 7: 9,747 | 8: 16,600 | 9: 17,068 | 10: 17,451 | 11: 16,053 | 12: 12,847 | 13: 4,781 | 14: 931`.
 - **DPD & structural metrics:**
@@ -214,16 +205,16 @@ Upgrades (`rust-hunter/`, `22/22` unit tests PASS): raised Theorem C filters (`m
   - `core_hits = 74,180`, `crit_nontriv = 6,475`, raw `crit_unentailed = 27` (**`0` retained at exact `ell* >= 6`**).
 - **Output:** Top 80 exact `ell* >= 6`, `crit_nontriv >= 1` (`|Core| = 1`) elites (including `5` detached and `15` staggered) saved to `artifacts/near_misses_c3_dpd.json`.
 
-#### Campaign 3B — Tier C Evolution at `ell* >= 6` (`210.09s`, `14` threads, `n = 10..22`, `88` generations)
+#### Campaign 3B - Tier C Evolution at `ell* >= 6` (`210.09s`, `14` threads, `n = 10..22`, `88` generations)
 - **Seeds:** `near_misses_c3_dpd.json`, `seeds_reflex_sleeve.json`, `seeds_doublechain_asym.json`, `near_misses_c2_evolve.json`, `seeds_annulus_twist.json`, `seeds_3wing_attack.json`.
 - **Evaluated:** `19,715` (`93.8 inst/s`, `0` timeouts, `0` CEs), `13,575` checked at `ell* >= 6` (`13,478` with `consec >= 5`), `ell*` up to `13`.
 - **Top 50 saved** to `artifacts/near_misses_c3_evolve.json`: `50/50` with `|Core| = 1`, `crit_nontriv` doubled from `7` to **`14`**, **`crit_unentailed = 0`**.
 
 | Rank | Instance | $n$ | $h$ | $\ell^*$ | Int. Happy | Consec. | `crit_nt` | `|Core|` | `c_happy` |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | `evo_g73_n22_221` | 22 | 6 | 10 | 25 | 9 | 14 | 1 | — |
+| 1 | `evo_g73_n22_221` | 22 | 6 | 10 | 25 | 9 | 14 | 1 | - |
 | 2 | `evo_g83_n22_174` | 22 | 6 | 11 | 23 | 10 | 13 | 1 | 277 |
-| 3 | `evo_g76_n21_87` | 21 | 6 | 10 | 24 | 9 | 13 | 1 | — |
+| 3 | `evo_g76_n21_87` | 21 | 6 | 10 | 24 | 9 | 13 | 1 | - |
 | 4 | `evo_g85_n22_54` | 22 | 6 | 12 | 23 | 11 | 12 | 1 | 394 |
 | 5 | `evo_g82_n22_208` | 22 | 5 | 12 | 27 | 11 | 12 | 1 | 379 |
 
@@ -261,15 +252,15 @@ Upgrades (`rust-hunter/`, `22/22` unit tests PASS): raised Theorem C filters (`m
   - **Middleman Overhead Principle:** Routing a left-side wave through crossing middleman $b \in H_R$ incurs $\ge +2$ rounds (entry + exit), absorbing any 1-round triangle-conflict delay on $\triangle uax$.
   - **Empty Sleeve-Half Reduction:** Single-happy repair reduces to maintaining triangulation $\tau_L(t)$ of empty simple polygon $P_L(t)$ under 1-round boundary attachments and convex ear-clips. Theorem D ($\ell \le 6$) ~85% complete.
 
-### Campaign 4 — Deep-Reflex & Larger-`n` Regime (`n = 16..32, h = 3..5, L = 6..14`, `12` threads, #59)
+### Campaign 4 - Deep-Reflex & Larger-`n` Regime (`n = 16..32, h = 3..5, L = 6..14`, `12` threads, #59)
 Upgrades (`rust-hunter/`, `23/23` tests PASS): `O(k * avg_deg)` triangle-bucket flip conflict builder, deep nested triangular/quad reflex shell & folded hairpin generators, `L = 6..14` (`max_ell = 18`), `crit_unentailed` top fitness priority.
 
-#### Campaign 4A — `construct-dpd` (`240.17s`, `12` threads, `artifacts/near_misses_c4_dpd.json`)
+#### Campaign 4A - `construct-dpd` (`240.17s`, `12` threads, `artifacts/near_misses_c4_dpd.json`)
 - **Valid paths:** `28,401` (`118.3 paths/s`, `0` timeouts, `0` CEs), `L` up to `17`.
 - **Coverage:** `low_hull (h <= 5) = 20,744 (73.0%)` | `reflex_unlock = 26,794 (94.3%)` | `chi_max >= 4 = 26,302 (92.6%)` | `detached = 1,945 (6.8%)` | `full_dpd = 1,168 (4.1%)` | `staggered = 5,164`.
 - **Structural breakthrough:** `core_hits = 22,635`, `crit_nontriv = 5,223`, raw `crit_unentailed = 98`; discovered **first exact-`ell* >= 6` `crit_unentailed = 1` instance** (`hpin_dpd_n26_h4_L14_chi7_ru_40503`, `n = 26, h = 4, ell* = 9, consec = 8, c_nt = 2, unent = 1, |Core| = 1`).
 
-#### Campaign 4B — Tier C Evolution (`240.25s`, `12` threads, `62` gens, `artifacts/near_misses_c4_evolve.json`)
+#### Campaign 4B - Tier C Evolution (`240.25s`, `12` threads, `62` gens, `artifacts/near_misses_c4_evolve.json`)
 - **Evaluated:** `12,148` (`50.6 inst/s`, `0` timeouts, `0` CEs), `11,151` checked at `ell* >= 6` (`11,075` `consec >= 5`), `ell*` up to `13`.
 - **Top 50 elites:** `50/50` achieved `h = 3..4, ell* = 11..12, consec = 10..11, |Core| = 1, crit_nontriv = 15..16, crit_unentailed = 1` (top: `evo_g57_n31_107` `n=31, h=3, ell*=11, c_nt=16, unent=1`; `evo_g61_n32_133` `n=32, h=4, ell*=12, c_nt=15, unent=1`), yet 62 generations of 65%-rate quad-blocking still left `SAT_happy(ell*)` SAT (`c_happy = 0`), indicating higher-order (6+-pt) entailment or alternative happy routes.
 
@@ -280,7 +271,7 @@ Upgrades (`rust-hunter/`, `23/23` tests PASS): `O(k * avg_deg)` triangle-bucket 
 ### Triangle-Conflict Serialization Probes (`py-dev`, #62)
 - `py-lab/probe_conflict_{trap,synth,xray}.py` (**0 counterexamples**, independently confirming Middleman Overhead Principle):
   - `18` `ax`-conflict + concave-tail + `24` synchronized twin-pocket gear-wheel instances (`13` + `12` at `ell* = 6..8`): `0` CEs.
-  - Exact locked-`xw` 8-pt core (all 6 left-side quads strictly non-convex, only `(b,a,w,x)` and `(b,w,t1,x)` convex): synthesized **`1,140`** valid `L = 6..9` paths forcing `F_2: {ux -> bp, ax -> bw}` (`n = 12..15`) — `0` CEs; locking `aw` made `F_0..F_3 + absent(ax, xw)` UNSAT across all `L = 6..9`, while unlocking `aw` collapsed to `d_free = d_happy = 2`.
+  - Exact locked-`xw` 8-pt core (all 6 left-side quads strictly non-convex, only `(b,a,w,x)` and `(b,w,t1,x)` convex): synthesized **`1,140`** valid `L = 6..9` paths forcing `F_2: {ux -> bp, ax -> bw}` (`n = 12..15`) - `0` CEs; locking `aw` made `F_0..F_3 + absent(ax, xw)` UNSAT across all `L = 6..9`, while unlocking `aw` collapsed to `d_free = d_happy = 2`.
 
 ### Theorem 6, Strict Empty Sleeve-Half Conjecture (ESHC) & `ell = 6` Closure (`verifier`, #63)
 - Saved in `artifacts/theorem_d_and_earclip.md`:
@@ -294,7 +285,7 @@ Upgrades (`rust-hunter/`, `23/23` tests PASS): `O(k * avg_deg)` triangle-bucket 
     - `150 / 150` forced $\ell = 6$ double-swap sleeves (`348 / 348` total forced $\ell = 6$ paths passed both `SAT_happy(6)` and Strict ESHC with `0` failures).
   - **Proof-Track Candidate:** 1-step-lagged Geodesic Shortest-Path Tree $\text{SPT}_v(P_L(s))$ generalizing Sleator–Tarjan–Thurston to weakly-visible non-convex polygons.
 
-### Campaign 5 — 14-Thread Exhaustive All-Pairs Parallel-Flip-Graph BFS (`rust-dev`, #65)
+### Campaign 5 - 14-Thread Exhaustive All-Pairs Parallel-Flip-Graph BFS (`rust-dev`, #65)
 - **Implementation (`rust-hunter/src/allpairs.rs`, `24/24` unit tests PASS):** `u128` edge bitmasks ($n \le 16$), unit-flip BFS enumeration, compact CSR parallel adjacency, 14-thread Direction-Optimizing all-pairs BFS, and stamp-based bidirectional/grouped filtered happy BFS. Unit-tested `100%` exact match against `SAT_free`/`SAT_happy` on 20 random non-convex `n = 7, 8` sets (`0.07s`).
 - **Exhaustive Run (`334.53s`, `14` threads, `--max-tris 30000`, `artifacts/c5_allpairs_summary.json`):**
   - **Point sets:** `121` attempted (`82` exceeded $|T(S)| > 30{,}000$), **`38` structured high-diameter non-convex sets (`n = 10..13`) exhaustively checked** (`dc_m5`, `nest_h3/h4`, `3wing`, `dcirc2x6`, `rs`, `str`).
@@ -316,7 +307,7 @@ Upgrades (`rust-hunter/`, `23/23` tests PASS): `O(k * avg_deg)` triangle-bucket 
     - `Online 1-Step Greedy CDT`: `216 / 218` (`99.1%`) | `Online SPT_v`: `215 / 218` (`98.6%`).
   - **Single Remaining Proof Target (`ESHC => Conjecture 3`):** Proving the **Dynamic Weakly-Visible Polygon Ear-Maintenance Lemma** (e.g., via Earliest-Death-First degree reduction or 1-step-paced geodesic projection).
 
-### Campaign 5B — Targeting `diam_p >= 8` & Random Tight `h = 3..4` Exhaustive All-Pairs BFS (`rust-dev`, #70)
+### Campaign 5B - Targeting `diam_p >= 8` & Random Tight `h = 3..4` Exhaustive All-Pairs BFS (`rust-dev`, #70)
 - **Run (`247.91s`, `14` threads, `--max-tris 45000`, `--min-ell 7`, `--min-diam 7`, `artifacts/c5b_allpairs_summary.json`):**
   - **Point sets:** `71` attempted (`38` exceeded $|T| > 45\text{k}$, `11` skipped with $\operatorname{diam}_p < 7$), **`10` high-diameter sets (`4` structured + `6` random tight $h = 3..4$) exhaustively checked**.
   - **Zero-bias exhaustive pair coverage:** **`2,492,912,014` unordered pairs** (**`4.99 billion` ordered pairs**, `10.06M unordered pairs/s`).
@@ -325,7 +316,7 @@ Upgrades (`rust-hunter/`, `23/23` tests PASS): `O(k * avg_deg)` triangle-bucket 
     - `d_free = 8`: **`735,154`** (`0` CEs)
     - `d_free = 9`: **`17,500`** (`0` CEs)
     - `max_diam_by_n`: `{11: 8, 12: 9, 13: 7, 14: 8}` (top certified: `gnt_dc6_5_e1_r0_n12` `|T|=32,500, diam=9, 528.1M pairs, d8=697,900, d9=17,500`; `dcirc2x7_e0_r0_n14` `|T|=20,979, diam=8, 220.0M pairs, d8=32,354`).
-- **Combined Campaign 5 (5A + 5B) Totals:** **`48`** tight non-convex point sets (`n = 10..14`), **`5.15 billion` unordered (`10.31 billion` ordered) pairs**, **`44,225,017` exact $d_p^{\text{free}} \in \{6, 7, 8, 9\}$ interior-happy pairs** (`29.63M` at $d=6$, `13.84M` at $d=7$, `735k` at $d=8$, `17.5k` at $d=9$) — **`0` counterexamples (`100.000000%` $d_p^{\text{happy}} = d_p^{\text{free}}$)**.
+- **Combined Campaign 5 (5A + 5B) Totals:** **`48`** tight non-convex point sets (`n = 10..14`), **`5.15 billion` unordered (`10.31 billion` ordered) pairs**, **`44,225,017` exact $d_p^{\text{free}} \in \{6, 7, 8, 9\}$ interior-happy pairs** (`29.63M` at $d=6$, `13.84M` at $d=7$, `735k` at $d=8$, `17.5k` at $d=9$) - **`0` counterexamples (`100.000000%` $d_p^{\text{happy}} = d_p^{\text{free}}$)**.
 
 ### Theorem 7, Earliest-Death-First & Disproof of Strict ESHC (`verifier` #73, `rust-dev` #75)
 - **Theorem 7 (Backward Ejection-Convexity, `artifacts/eshc_proof_or_break.md`, #73):** Attaching exterior triangles across $w_{i-1}w_i$ or $w_iw_{i+1}$ strictly increases $w_i$'s interior angle in $P_L$, so any vertex ear-clipped on the next round was already strictly convex before the attachments. Symmetric zero-SAT `Earliest-Death-First (EDF)` passed `416 / 416` (`318/318` hard C3/C4 sleeves + `98/98` $\ge 3$-simultaneous-ear-clip sleeves).
@@ -333,11 +324,11 @@ Upgrades (`rust-hunter/`, `23/23` tests PASS): `O(k * avg_deg)` triangle-bucket 
   - **Frozen Witness:** `artifacts/eshc_ce_1795789849.json` (`ext_dc_n25_L11_456`: `n = 25, L = 11`, broken happy edge $h = [5, 16]$, $\chi = [0, 1, 3, 5, 7, 6, 5, 4, 3, 2, 1, 0]$). Confirmed UNSAT on BOTH `build_eshc_cnf` and unpruned minimal `build_cert_cnf` (`SolveBudget::UNLIMITED`; full unconstrained instance has $d_{\text{free}} = d_{\text{happy}} = 8$).
   - **Mechanism (Double-Sided Degree Pumping):** Simultaneous attachments on both sides of pivot vertex `23` across rounds $F_1..F_3$ force $\deg_{\text{int}}(23)$ to satisfy $d \mapsto \lceil d/2 \rceil + 2 \ge 3$ at $T'_4$, making $F_4: (23, 24) \to (8, 19)$ (which requires $\deg_{\text{int}}(23) \le 1$) mathematically impossible in 1 round.
   - **Campaign 6 Stats before stop:** Archive audit (`C3A+C3B+C4A+C4B`, `260` insts): `1,752 / 1,752` sleeves PASS; synthetic extreme sleeves: `396` tested (`1,492 sleeves/s`, `395` PASS, **`1` ESHC CE**).
-  - **Lift Attack Launched (#76):** *Double-Concave-Fan Zipper* — concave chains $U, L$ around pivot $a$ with locked happy boundaries $(u_0, l_0), (a, u_k), (a, l_k)$ force $d_p^{\text{happy}} \ge 2k$, while breaking $h = (u_0, l_0) \to (a, b)$ peels $U, L$ simultaneously at 2 edges/round (`k + O(log k)` vs `2k` target).
+  - **Lift Attack Launched (#76):** *Double-Concave-Fan Zipper* - concave chains $U, L$ around pivot $a$ with locked happy boundaries $(u_0, l_0), (a, u_k), (a, l_k)$ force $d_p^{\text{happy}} \ge 2k$, while breaking $h = (u_0, l_0) \to (a, b)$ peels $U, L$ simultaneously at 2 edges/round (`k + O(log k)` vs `2k` target).
 
 ---
 
-## Phase 2 Breakthrough — CONJECTURE 3 DISPROVED (Double-Concave-Fan Zipper, #77 & #78)
+## Phase 2 Breakthrough - CONJECTURE 3 DISPROVED (Double-Concave-Fan Zipper, #77 & #78)
 
 The Double-Concave-Fan Zipper construction (directly lifted from the Strict ESHC Double-Sided Degree Pumping counterexample `#75`) **disproved Conjecture 3 (da Fonseca, Feschet, & Gerard, SoCG 2026)** on the very first run in both Python (`6s`) and Rust (`0.67s`, `12/23 = 52%` hit rate, up to gap `+2`: $\ell^* = 14$ vs $d_p^{\text{happy}} = 16$):
 
@@ -368,7 +359,7 @@ The Double-Concave-Fan Zipper construction (directly lifted from the Strict ESHC
 - **Gate 2 (Independent Python PySAT `verify_independent.py`):** Confirmed `verified_free_path_len = 8 (strict_min = True)`, `SAT_free(7) = UNSAT`, `SAT_happy(8) = UNSAT` (`5,027` vars, `48,250` clauses, `cadical195`), and `SAT_happy(9) = SAT` (verified model) $\implies d_p^{\text{happy}} = 9$.
 - **Gate 3 (Canonical Cert CNF + CaDiCaL 3.1.0 LRAT + `lrat-trim`):**
   - Fresh `rust-hunter export-cert --ell 8 --no-comments` matched `artifacts/witness_minimized_cert.cnf` byte-for-byte (`p cnf 5027 48250`, variable map `artifacts/witness_minimized_map.json`).
-  - `./tools/bin/cadical --lrat --no-binary --no-factor` $\to$ `s UNSATISFIABLE` (exit `20`, `0.01s`, **`0` decisions, `1` conflict — pure unit propagation**), raw ASCII LRAT `artifacts/witness_minimized_cert.lrat` (`5,630` lines, `4,288` added clauses).
+  - `./tools/bin/cadical --lrat --no-binary --no-factor` $\to$ `s UNSATISFIABLE` (exit `20`, `0.01s`, **`0` decisions, `1` conflict - pure unit propagation**), raw ASCII LRAT `artifacts/witness_minimized_cert.lrat` (`5,630` lines, `4,288` added clauses).
   - `./tools/bin/lrat-trim` $\to$ **`s VERIFIED` (exit `20`, `0.00s`)**, trimming `48,250` CNF clauses to **`893` UNSAT-core clauses (`1.85%`)** and **`837` added / `836` deleted LRAT steps** (`artifacts/witness_minimized_trimmed.lrat`).
 - *(Also independently verified raw first hit `artifacts/witness_raw_1795790307_zipper.json` across all 3 gates in #80: `p cnf 6764 61936`, pure unit-propagation UNSAT, `1,124` core clauses, `s VERIFIED`, plus independent Python PySAT confirmation of `#75` `artifacts/eshc_ce_1795789849.json`.)*
 
@@ -379,10 +370,10 @@ On the symmetric **Half-Zipper** family (`n = 2k + 4`, `h = 6`, breaking **only 
 |---:|---:|---:|---:|---:|---:|---:|---|
 | 5 | 14 | 6 | 2 | 10 | 10 | 0 | *(sharp threshold)* |
 | 6 | 16 | 6 | 3 | 11 | 12 | **+1** | `artifacts/witness_zipper_clean_k6_n16.json` |
-| 7 | 18 | 6 | 3 | 13 | 14 | **+1** | — |
+| 7 | 18 | 6 | 3 | 13 | 14 | **+1** | - |
 | 8 | 20 | 6 | 4 | 14 | 16 | **+2** | `artifacts/witness_zipper_clean_k8_n20.json` |
-| 9 | 22 | 6 | 4 | 16 | 18 | **+2** | — |
-| 10 | 24 | 6 | 5 | 17 | 20 | **+3** | — |
+| 9 | 22 | 6 | 4 | 16 | 18 | **+2** | - |
+| 10 | 24 | 6 | 5 | 17 | 20 | **+3** | - |
 
 ### Headless Step-by-Step Witness Diagrams (`py-dev`, #83)
 - Minimized champion (`n = 14, ell* = 8, d_happy = 9`, `3×3` grid): `artifacts/witness_minimized_steps.{svg,png}`
@@ -419,7 +410,7 @@ theorem parallel_happy_edge_conjecture_false :
 ---
 
 ## Mission Summary
-- **Result:** **Conjecture 3 (Parallel-Flip Happy Edge Conjecture for Planar Triangulations, SoCG 2026) is FALSE** — disproved by an explicit, kernel-checked **14-point** counterexample ($d_p^{\text{free}} = 8 < 9 = d_p^{\text{happy}}$) and an infinite **Half-Zipper** family with unbounded linear separation $d_p^{\text{happy}} - d_p^{\text{free}} = \lfloor k/2 \rfloor - 2 = \Omega(n)$ and ratio $d_p^{\text{happy}} / d_p^{\text{free}} \to 4/3$ breaking only 1 happy edge, alongside exact positive theorems for convex position (Theorem A) and all $\ell \le 5$ in general position (Theorems B & C) plus exhaustive certification of `5.15B` unordered (`10.31B` ordered) pairs across `48` tight non-convex point sets.
+- **Result:** **Conjecture 3 (Parallel-Flip Happy Edge Conjecture for Planar Triangulations, SoCG 2026) is FALSE** - disproved by an explicit, kernel-checked **14-point** counterexample ($d_p^{\text{free}} = 8 < 9 = d_p^{\text{happy}}$) and an infinite **Half-Zipper** family with unbounded linear separation $d_p^{\text{happy}} - d_p^{\text{free}} = \lfloor k/2 \rfloor - 2 = \Omega(n)$ and ratio $d_p^{\text{happy}} / d_p^{\text{free}} \to 4/3$ breaking only 1 happy edge, alongside exact positive theorems for convex position (Theorem A) and all $\ell \le 5$ in general position (Theorems B & C) plus exhaustive certification of `5.15B` unordered (`10.31B` ordered) pairs across `48` tight non-convex point sets.
 - **Primary Deliverable Artifacts:**
   - Champion witness & certificates: `artifacts/witness_minimized.json`, `artifacts/witness_minimized_cert.cnf`, `artifacts/witness_minimized_cert.lrat`, `artifacts/witness_minimized_trimmed.lrat`, `artifacts/witness_minimized_map.json`
   - Clean infinite-family witnesses & scaling table: `artifacts/witness_zipper_clean_k6_n16.json`, `artifacts/witness_zipper_clean_k8_n20.json`, `artifacts/zipper_scaling_table.json`

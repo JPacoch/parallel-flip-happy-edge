@@ -3567,7 +3567,7 @@ struct Individual {
     fitness: f64,
 }
 
-/// Combinatorial fingerprint (`(n, hull_edges, empty-quad flip set, t0, t_target)`) —
+/// Combinatorial fingerprint (`(n, hull_edges, empty-quad flip set, t0, t_target)`) -
 /// strictly invariant under order-type-preserving coordinate jitters (#25/#28 fix!),
 /// preventing coordinate clones from crowding out distinct combinatorial niches!
 fn instance_fingerprint(ps: &PointSet, t0: &Triangulation, t1: &Triangulation) -> u64 {
