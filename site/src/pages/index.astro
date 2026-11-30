@@ -7,7 +7,7 @@ import { AUTHOR, GIT, REPO_URL, ghBlob } from '../lib/repo';
 const toc = [
   { id: 'result', text: 'Result', level: 2 as const },
   { id: 'interactive-preview', text: 'Interactive 14-point witness', level: 2 as const },
-  { id: 'evidence', text: 'Evidence & independent checks', level: 2 as const },
+  { id: 'evidence', text: 'Evidence & verification paths', level: 2 as const },
   { id: 'reproduce', text: 'Reproduce locally', level: 2 as const },
   { id: 'status', text: 'Verification & publication status', level: 2 as const },
 ];
@@ -36,7 +36,7 @@ const toc = [
     <div class="stat-card">
       <div class="stat-value">8 &lt; 9</div>
       <div class="stat-label">
-        Minimized 14-point witness (<span set:html={m('d_p^{\\mathrm{free}} = 8 < 9 = d_p^{\\mathrm{happy}}')} />)
+        Reduced 14-point witness (<span set:html={m('d_p^{\\mathrm{free}} = 8 < 9 = d_p^{\\mathrm{happy}}')} />)
       </div>
     </div>
     <div class="stat-card">
@@ -48,7 +48,7 @@ const toc = [
     <div class="stat-card">
       <div class="stat-value">ℓ ≤ 5</div>
       <div class="stat-label">
-        Proved positive threshold in general position (plus all convex sets)
+        Two positive regimes: all convex sets &amp; general position <span set:html={m('\\ell \\le 5')} />
       </div>
     </div>
     <div class="stat-card">
@@ -98,8 +98,8 @@ const toc = [
       (<a href="/proof#scaling">scaling table</a>).
     </li>
     <li>
-      <strong>Minimized 14-point integer witness (Theorem 4 - Lean 4 kernel-certified):</strong>{' '}
-      Compressing the Half-Zipper yields a minimized 14-point integer counterexample in{' '}
+      <strong>Reduced 14-point counterexample (Theorem 4 — Lean 4 kernel-certified):</strong>{' '}
+      Compressing the Half-Zipper yields an explicit 14-point integer counterexample in{' '}
       <span set:html={m('[0, 90] \\times [0, 82]')} /> with{' '}
       <span set:html={m('d_p^{\\mathrm{free}}(T_0, T_8) = 8 < 9 = d_p^{\\mathrm{happy}}(T_0, T_8)')} />{' '}
       (global minimality for <span set:html={m('n \\le 13')} /> and{' '}
@@ -124,11 +124,11 @@ const toc = [
 
   <WitnessViewer id="home-witness-preview" compact={true} />
 
-  <h2 id="evidence">Evidence &amp; independent checks</h2>
+  <h2 id="evidence">Evidence &amp; verification paths</h2>
 
   <p>
-    Every claim in this work is backed by independent software stacks and machine-checkable
-    certificates-see <a href="/verification">Verification &amp; Repro</a> and{' '}
+    Every claim in this work is backed by three complementary verification paths and
+    machine-checkable certificates—see <a href="/verification">Verification &amp; Repro</a> and{' '}
     <a href="/lean">Lean 4 status</a> for complete details:
   </p>
 
@@ -151,14 +151,14 @@ const toc = [
         <code>Soundness.certCNF</code>
       </a>{' '}
       matches Rust's <code>export-cert</code> across all 48,251 DIMACS lines (5,027 variables,
-      48,250 clauses, 0-byte diff). CaDiCaL 3.1.0 proves UNSAT with{' '}
+      48,250 clauses, 0-byte diff). CaDiCaL 3.1.0 (commit <code>e4d9bd9</code>) proves UNSAT with{' '}
       <strong>0 decisions and 1 conflict</strong> (pure unit propagation), trimmed and verified by{' '}
-      <code>lrat-trim</code>.
+      <code>lrat-trim 0.2.1-rc3</code> (commit <code>4231949</code>).
     </li>
     <li>
-      <strong>Three independent solvers:</strong>{' '}
-      Exact 64-bit integer Rust verifier (<code>rust-hunter</code>), completely separate Python
-      exact-integer + PySAT verifier (<code>py-lab/verify_independent.py</code>), and Lean 4
+      <strong>Three complementary verification paths:</strong>{' '}
+      Separate Rust (<code>rust-hunter</code>) and Python/PySAT (<code>py-lab/verify_independent.py</code>)
+      exact-integer encoders plus Lean 4's kernel verifying the untrusted CaDiCaL LRAT certificate
       all confirm <span set:html={m('d_p^{\\mathrm{free}} = 8 < 9 = d_p^{\\mathrm{happy}}')} />.
     </li>
     <li>
@@ -222,9 +222,9 @@ cd parallel-flip-happy-edge
       this project were carried out in an AI-assisted workflow with{' '}
       <strong>Gemini 4 Neon</strong>. Crucially, the mathematical validity of the disproof does not
       rely on trusting any AI system or search heuristic: Theorems 1–3 are self-contained geometric
-      proofs, and the minimized 14-point counterexample (Theorem 4) is mechanically kernel-checked
-      in Lean 4 (<code>v4.30.0</code>, standard axioms only) and cross-verified by three independent
-      implementations.
+      proofs, and the reduced 14-point counterexample (Theorem 4) is mechanically kernel-checked
+      in Lean 4 (<code>v4.30.0</code>, standard axioms only) and cross-verified across three
+      complementary verification paths.
     </p>
   </div>
 </MonographLayout>

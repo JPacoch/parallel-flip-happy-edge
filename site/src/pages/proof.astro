@@ -18,7 +18,7 @@ const toc = [
 <MonographLayout
   title="Proof & Half-Zipper"
   heroTitle="Proof Structure & the Half-Zipper Family"
-  heroSubtitle="Why classic sequential counterexamples collapse under parallel flips, how Double-Concave-Fan Half-Zippers achieve an Ω(n) linear gap and ≥ 4/3 ratio by breaking a single happy edge, and the sharp positive thresholds below which Conjecture 3 holds."
+  heroSubtitle="Why classic sequential counterexamples collapse under parallel flips, how Double-Concave-Fan Half-Zippers achieve an Ω(n) linear gap and lim inf ≥ 4/3 ratio by breaking a single happy edge, and the two positive regimes where Conjecture 3 holds unconditionally."
   toc={toc}
 >
   <p class="lead">
@@ -69,7 +69,7 @@ const toc = [
         </tr>
         <tr>
           <td><strong>Theorem 4</strong></td>
-          <td>Minimized witness, <span set:html={m('n = 14,\\; h = 7')} /></td>
+          <td>Reduced 14-point witness, <span set:html={m('n = 14,\\; h = 7')} /></td>
           <td><span set:html={m('d_p^{\\mathrm{free}} = 8 < 9 = d_p^{\\mathrm{happy}}')} /> (False)</td>
           <td>Lean 4 kernel proof (<a href="/witness">witness</a>, <a href="/lean">Lean</a>)</td>
         </tr>
@@ -129,12 +129,50 @@ const toc = [
   <div set:html={dm('2(d_{\\mathrm{drop}} + d_{\\mathrm{swap}}) + b \\le \\chi_t + 1, \\qquad \\chi_{t+1} = \\chi_t - d_{\\mathrm{drop}} + b.')} />
 
   <p>
-    For <span set:html={m('\\ell \\le 5')} />, after eliminating length-2 cancellations, all nine
-    profiles <span set:html={m('(\\chi_2, \\chi_3) \\in \\{1,2,3\\}^2')} /> admit explicit local
-    repairs preserving <span set:html={m('uv')} /> (stress-tested with 0 failures on 169 PySAT-forced
-    paths; see the <a href="/notes/ell5-bound">ℓ ≤ 5 analysis note</a>). At{' '}
-    <span set:html={m('\\ell = 6')} />, <span set:html={m('\\chi_3 \\ge 4')} /> becomes possible
-    for the first time.
+    For <span set:html={m('\\ell \\le 5')} />, after eliminating length-2 sleeve cancellations, all
+    nine profiles <span set:html={m('(\\chi_2, \\chi_3) \\in \\{1,2,3\\}^2')} /> admit explicit
+    local repairs preserving <span set:html={m('uv')} /> (stress-tested with 0 failures on 169
+    PySAT-forced paths; see the <a href="/notes/ell5-bound">ℓ ≤ 5 analysis note</a>):
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Profile <span set:html={m('(\\chi_2, \\chi_3)')} /></th>
+          <th>Count</th>
+          <th>Sleeve transition &amp; repair preserving <span set:html={m('uv')} /></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span set:html={m('\\chi_2 = 1')} /> or <span set:html={m('\\chi_3 = 1')} /></td>
+          <td>5</td>
+          <td>Shift <span set:html={m('uv \\to ab')} /> into <span set:html={m('F_1')} /> (or <span set:html={m('cd \\to uv')} /> into <span set:html={m('F_3')} />), reducing directly to <span set:html={m('\\ell \\le 4')} />.</td>
+        </tr>
+        <tr>
+          <td><span set:html={m('(2, 2)')} /></td>
+          <td>1</td>
+          <td>Idle sleeve shifts to <span set:html={m('\\chi\'_2 = 1')} />; active <span set:html={m('(d_{\\mathrm{drop}}, b_2) = (1,1)')} /> repairs inside two empty convex quads (<span set:html={m('A2(i),(ii)')} />).</td>
+        </tr>
+        <tr>
+          <td><span set:html={m('(2, 3)')} /> &amp; rev. <span set:html={m('(3, 2)')} /></td>
+          <td>2</td>
+          <td>End entries cancel; middle-triangle entry (<span set:html={m('B3')} />) repairs via an empty convex pentagon <span set:html={m('(u,v,a,z,x)')} />.</td>
+        </tr>
+        <tr>
+          <td><span set:html={m('(3, 3)')} /></td>
+          <td>1</td>
+          <td>Idle/drop cases cancel; zig-zag swap (<span set:html={m('C3')} />) repairs symmetrically across disjoint empty quads <span set:html={m('(u,v,a,x)')} /> and <span set:html={m('(u,b,y,v)')} />.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    At <span set:html={m('\\ell = 6')} />, <span set:html={m('\\chi_3 \\ge 4')} /> becomes
+    possible for the first time; whether a counterexample exists for{' '}
+    <span set:html={m('\\ell \\in \\{6, 7\\}')} /> remains open.
   </p>
 
   <h2 id="half-zipper">The Half-Zipper infinite family (Theorem 3)</h2>
@@ -311,7 +349,7 @@ const toc = [
                     <code>{artifact.split('/').pop()}</code>
                   </a>
                 ) : row.k === 5 ? (
-                  <em>sharp threshold</em>
+                  <em>Half-Zipper threshold (gap 0)</em>
                 ) : (
                   '-'
                 )}
@@ -323,12 +361,12 @@ const toc = [
     </table>
   </div>
 
-  <h2 id="minimal-witness">Compression to the minimized 14-point witness (Theorem 4)</h2>
+  <h2 id="minimal-witness">Compression to the reduced 14-point counterexample (Theorem 4)</h2>
 
   <p>
     Starting from the clean <span set:html={m('k = 6')} /> Half-Zipper (<span set:html={m('n = 16, \\ell^* = 11')} />),
     greedy vertex pruning, target-prefix shortening, and orientation-preserving integer snapping
-    compressed the instance to a <strong>minimized 14-point counterexample</strong> on{' '}
+    compressed the instance to a <strong>reduced 14-point counterexample</strong> on{' '}
     <span set:html={m('[0, 90] \\times [0, 82]')} /> with{' '}
     <span set:html={m('d_p^{\\mathrm{free}}(T_0, T_8) = 8 < 9 = d_p^{\\mathrm{happy}}(T_0, T_8)')} />.
     Allowing three auxiliary interior happy edges to collaborate with the primary zipper edge{' '}

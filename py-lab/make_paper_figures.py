@@ -2,7 +2,7 @@
 """Generate publication-grade vector PDF figures (and temporary PNG previews) for the paper.
 
 Outputs (headless Agg backend, Computer Modern serif typography, Okabe-Ito palette):
-  1. paper/figures/fig_champion_steps.pdf        (3x3 grid, T_0..T_8 of n=14 ell*=8 champion)
+  1. paper/figures/fig_champion_steps.pdf        (3x3 grid, T_0..T_8 of reduced n=14 ell*=8 counterexample)
   2. paper/figures/fig_half_zipper_mechanism.pdf (4-panel horizontal strip of k=6 Half-Zipper)
   3. paper/figures/fig_scaling_plot.pdf          (d_p^happy vs d_p^free across k=5..10)
 """
@@ -431,7 +431,7 @@ def make_fig_scaling_plot(out_pdf: Path, preview_png: Path) -> None:
         lw=2.2,
         marker="s",
         markersize=5.8,
-        label=r"$d_p^{\mathrm{free}}(k) = \lceil 3k/2 \rceil + 2$  (Half-Zipper)",
+        label=r"$d_p^{\mathrm{free}}(k) \leq \lceil 3k/2 \rceil + 2$  (exact for $k = 5\dots 10$)",
         zorder=4,
     )
 
@@ -474,9 +474,9 @@ def make_fig_scaling_plot(out_pdf: Path, preview_png: Path) -> None:
         0.97,
         0.07,
         "Half-Zipper family ($n = 2k + 4$, 1 broken happy edge):\n"
-        r"$\Delta(k) = d_p^{\mathrm{happy}} - d_p^{\mathrm{free}} = \lfloor k/2 \rfloor - 2 = \Omega(n)$"
+        r"$\Delta(k) = d_p^{\mathrm{happy}} - d_p^{\mathrm{free}} \geq \lfloor k/2 \rfloor - 2 = \Omega(n)$"
         "\n"
-        r"$\lim_{k\to\infty}\, d_p^{\mathrm{happy}}(k) / d_p^{\mathrm{free}}(k) = 4/3$",
+        r"$\liminf_{k\to\infty}\, d_p^{\mathrm{happy}}(k) / d_p^{\mathrm{free}}(k) \geq 4/3$",
         transform=ax.transAxes,
         ha="right",
         va="bottom",

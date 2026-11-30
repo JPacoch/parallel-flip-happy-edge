@@ -233,8 +233,9 @@ const fullTitle = title === 'Overview'
           AI-assisted workflow with <strong>Gemini 4 Neon</strong>. Mathematical validity does not
           rely on trusting the AI or search heuristics: the formalized 14-point disproof is
           mechanically verified inside Lean 4's kernel (<code>v4.30.0</code>, zero <code>sorry</code>,
-          zero <code>native_decide</code>, standard axioms only) and cross-checked across
-          independent Rust, Python/PySAT, and CaDiCaL 3.1.0 LRAT / <code>lrat-trim</code> stacks.
+          zero <code>native_decide</code>, standard axioms only) and cross-checked across three
+          complementary verification paths (separate Rust and Python/PySAT encoders plus Lean 4's
+          kernel verifying the CaDiCaL 3.1.0 / <code>lrat-trim 0.2.1-rc3</code> LRAT certificate).
         </div>
       </div>
     </footer>

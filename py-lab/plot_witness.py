@@ -372,6 +372,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=["svg", "png"],
         help="Output formats (default: svg png)",
     )
+    parser.add_argument(
+        "--title",
+        type=str,
+        default=None,
+        help="Optional override for the figure title header (defaults to JSON 'name')",
+    )
     parser.add_argument("--max-depth", type=int, default=16, help="Max SAT depth when --solve is used")
     args = parser.parse_args(argv)
 
@@ -387,7 +393,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     else:
         entry = data
 
-    inst_name = str(entry.get("name", args.input_json.stem))
+    inst_name = str(args.title) if args.title is not None else str(entry.get("name", args.input_json.stem))
     points = parse_points(entry["points"])
     ctx = GeometryContext(points)
     t0 = parse_edges(entry["t0"], ctx.n)

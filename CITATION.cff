@@ -15,7 +15,7 @@ license: MIT
 date-released: 2026-11-27
 abstract: >-
   Disproof of Conjecture 3 (the Parallel-Flip Happy Edge Conjecture for Planar
-  Triangulations, SoCG 2026) via a minimized 14-point integer counterexample
+  Triangulations, SoCG 2026) via a reduced 14-point integer counterexample
   (d_p^free = 8 < 9 = d_p^happy) formally certified inside Lean 4's kernel
   (Mathlib-free, using LRATCatcher, zero sorry, zero native_decide, standard
   axioms only), together with an infinite Double-Concave-Fan Half-Zipper

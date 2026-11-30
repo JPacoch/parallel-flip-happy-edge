@@ -4,7 +4,7 @@ import { m } from '../lib/math';
 import { REPO_URL, ghBlob, ghTree } from '../lib/repo';
 
 const toc = [
-  { id: 'three-pillars', text: 'Three-way independent cross-check', level: 2 as const },
+  { id: 'three-pillars', text: 'Three complementary verification paths', level: 2 as const },
   { id: 'pinned-tools', text: 'Pinned toolchains & solvers', level: 2 as const },
   { id: 'one-command', text: 'One-command reproduction', level: 2 as const },
   { id: 'manual-commands', text: 'Manual pillar-by-pillar commands', level: 2 as const },
@@ -14,36 +14,36 @@ const toc = [
 
 <MonographLayout
   title="Verification & Repro"
-  heroTitle="Independent Verification & Reproducibility"
-  heroSubtitle="Every computational and formal claim is independently cross-checked across three separate software stacks-Rust + CaDiCaL 3.1.0 LRAT, from-scratch Python/PySAT, and Lean 4's kernel-and reproducible with one command."
+  heroTitle="Verification & Reproducibility"
+  heroSubtitle="Every computational and formal claim is cross-checked across three complementary verification paths—separate Rust and Python/PySAT encoders plus Lean 4's kernel verifying the untrusted CaDiCaL 3.1.0 LRAT certificate—and reproducible with one command."
   toc={toc}
 >
   <p class="lead">
-    Because our disproof combines a minimized 14-point counterexample, an infinite Half-Zipper
-    family, and SAT-derived UNSAT certificates, we engineered three completely independent
-    verification pillars with zero shared geometry or SAT-encoding code. All three pillars are
-    executed automatically by{' '}
+    Because our disproof combines a reduced 14-point counterexample, an infinite Half-Zipper
+    family, and SAT-derived UNSAT certificates, we engineered three complementary verification
+    paths with separate Rust and Python geometry/SAT encoders plus a Lean 4 kernel checker for the
+    untrusted CaDiCaL LRAT certificate. All three paths are executed automatically by{' '}
     <a href={ghBlob('reproduce.sh')} target="_blank" rel="noopener noreferrer">
       <code>./reproduce.sh</code>
     </a>.
   </p>
 
-  <h2 id="three-pillars">Three-way independent cross-check</h2>
+  <h2 id="three-pillars">Three complementary verification paths</h2>
 
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
-          <th>Pillar</th>
+          <th>Path</th>
           <th>Stack</th>
-          <th>What it independently verifies</th>
+          <th>What it verifies</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><strong>Pillar 1</strong></td>
           <td>
-            Rust (<code>rust-hunter</code>) + CaDiCaL 3.1.0 + <code>lrat-trim</code>
+            Rust (<code>rust-hunter</code>) + CaDiCaL 3.1.0 + <code>lrat-trim 0.2.1-rc3</code>
           </td>
           <td>
             Runs Rust unit tests; replays all 33 flips of{' '}
@@ -52,7 +52,7 @@ const toc = [
             fresh minimal Cert CNF and checks <code>0</code>-byte <code>cmp</code> parity against{' '}
             <code>artifacts/witness_minimized_cert.cnf</code>; runs CaDiCaL 3.1.0{' '}
             <code>--lrat --no-binary --no-factor</code> (UNSAT, exit 20) and verifies both fresh
-            and Lean-imported LRAT proofs with <code>lrat-trim</code> (<code>s VERIFIED</code>).
+            and Lean-imported LRAT proofs with <code>lrat-trim 0.2.1-rc3</code> (<code>s VERIFIED</code>).
           </td>
         </tr>
         <tr>
@@ -63,7 +63,7 @@ const toc = [
           <td>
             From-scratch exact-integer geometry, triangulation checker, and SAT encoder (zero shared
             code with Rust or Lean). Runs <code>pytest</code> suite and confirms exact distances on
-            both the minimized 14-point witness (<span set:html={m('d_p^{\\mathrm{free}}=8 < 9=d_p^{\\mathrm{happy}}')} />)
+            both the reduced 14-point counterexample (<span set:html={m('d_p^{\\mathrm{free}}=8 < 9=d_p^{\\mathrm{happy}}')} />)
             and the clean single-broken-edge <span set:html={m('k=6')} /> Half-Zipper
             (<span set:html={m('n=16,\\; d_p^{\\mathrm{free}}=11 < 12=d_p^{\\mathrm{happy}}')} />).
           </td>
@@ -97,11 +97,12 @@ const toc = [
       >
         <code>arminbiere/cadical@e4d9bd93</code>
       </a>{' '}
-      (exact commit <code>e4d9bd93af444c6575a908a24da2c4130cb2a1c7</code>), invoked with{' '}
+      (pinned release commit <code>e4d9bd93af444c6575a908a24da2c4130cb2a1c7</code>, building on
+      Biere et al., <em>CaDiCaL 2.0</em>, CAV 2024), invoked with{' '}
       <code>--lrat --no-binary --no-factor</code> to produce an extension-free ASCII LRAT proof.
     </li>
     <li>
-      <strong><code>lrat-trim</code>:</strong>{' '}
+      <strong><code>lrat-trim 0.2.1-rc3</code>:</strong>{' '}
       <a
         href="https://github.com/arminbiere/lrat-trim/commit/423194927df747528d5b7364806b5b77b2660c12"
         target="_blank"

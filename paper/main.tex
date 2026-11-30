@@ -50,15 +50,15 @@
 
 \begin{abstract}
 We resolve the \emph{Parallel-Flip Happy Edge Conjecture} for planar triangulations (Conjecture~3 of da Fonseca, Feschet, and Gerard, SoCG~2026), which asks whether every pair of triangulations $T_0, T_1$ of a finite point set $S \subset \mathbb{R}^2$ in general position admits a shortest parallel flip sequence that preserves every shared (``happy'') edge $e \in T_0 \cap T_1$.
-We show that the conjecture is \textbf{false} in general position, while establishing sharp positive boundaries where it holds:
+We show that the conjecture is \textbf{false} in general position, while establishing two positive regimes where it holds:
 \begin{enumerate}
   \item \textbf{Positive regimes:} The conjecture holds unconditionally for all point sets in \emph{convex position} (Theorem~\ref{thm:convex}), and for all point sets in general position whenever the unconstrained parallel flip distance satisfies $\dfree(T_0, T_1) \le 5$ (Theorem~\ref{thm:ell5}).
-  \item \textbf{Unbounded linear gap and $4/3$ ratio:} For every integer $k \ge 6$, we construct an explicit \emph{Double-Concave-Fan Half-Zipper} instance on $n = 2k + 4$ points in general position satisfying
+  \item \textbf{Unbounded linear gap and $\ge 4/3$ ratio:} For every integer $k \ge 6$, we construct an explicit \emph{Double-Concave-Fan Half-Zipper} instance on $n = 2k + 4$ points in general position satisfying
   \[
     \dfree(T_0, T_1) \le \lceil 3k/2 \rceil + 2 \;<\; 2k = \dhappy(T_0, T_1),
   \]
-  achieved by temporarily breaking only a \emph{single} happy edge (Theorem~\ref{thm:zipper}). This yields an unbounded additive separation $\dhappy - \dfree \ge \lfloor k/2 \rfloor - 2 = \Omega(n)$ and an asymptotic multiplicative ratio $\dhappy / \dfree \to 4/3$.
-  \item \textbf{Minimized 14-point witness and Lean~4 kernel proof:} By compressing the Half-Zipper mechanism, we obtain a 14-point integer counterexample in $[0,90]\times[0,82]$ with $\dfree(T_0, T_1) = 8 < 9 = \dhappy(T_0, T_1)$ (Theorem~\ref{thm:minimal}). We verify this witness via three independent engines and provide a self-contained, Mathlib-free \textbf{Lean~4} proof checked entirely inside Lean's kernel (zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms only), combining direct kernel reflection for the 8-round path with a binary-trie pure-RUP proof checker replaying a trimmed CaDiCaL~3.1.0 LRAT certificate of 837~steps.
+  achieved by temporarily breaking only a \emph{single} happy edge (Theorem~\ref{thm:zipper}). This yields an unbounded additive separation $\dhappy - \dfree \ge \lfloor k/2 \rfloor - 2 = \Omega(n)$ and an asymptotic multiplicative ratio $\liminf_{k \to \infty} \dhappy / \dfree \ge 4/3$ (with exact equality $\dfree = \lceil 3k/2 \rceil + 2$ verified computationally for $k = 5,\dots,10$).
+  \item \textbf{Reduced 14-point counterexample and Lean~4 kernel proof:} By compressing the Half-Zipper mechanism, we obtain a reduced 14-point integer counterexample in $[0,90]\times[0,82]$ with $\dfree(T_0, T_1) = 8 < 9 = \dhappy(T_0, T_1)$ (Theorem~\ref{thm:minimal}; global minimality for $n \le 13$ remains open). We check this witness via three complementary verification paths and provide a self-contained, Mathlib-free \textbf{Lean~4} proof (using \texttt{LRATCatcher}) checked entirely inside Lean's kernel (zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms only), combining direct kernel reflection for the 8-round path with a binary-trie pure-RUP checker replaying a trimmed CaDiCaL~3.1.0 LRAT certificate of 837~steps.
 \end{enumerate}
 \end{abstract}
 
@@ -94,8 +94,8 @@ We give a complete resolution of Conjecture~\ref{conj:main} in both convex and g
 \begin{itemize}
   \item \textbf{Theorem~\ref{thm:convex} (Convex position):} Conjecture~\ref{conj:main} holds unconditionally for all point sets in convex position, for all $n$ and all $\ell$.
   \item \textbf{Theorem~\ref{thm:ell5} (Small parallel distance $\ell \le 5$):} Conjecture~\ref{conj:main} holds unconditionally for all point sets in general position whenever $\dfree(T_0, T_1) \le 5$. Thus any counterexample must be strictly non-convex and satisfy $\dfree \ge 6$ ($\dhappy \ge 7$), with an essential broken happy edge absent for at least five consecutive intermediate states.
-  \item \textbf{Theorem~\ref{thm:zipper} (Infinite Half-Zipper family):} Conjecture~\ref{conj:main} is \textbf{false} in general position with an unbounded $\Omega(n)$ additive gap and asymptotic $4/3$ multiplicative ratio: for every $k \ge 6$, there exist triangulations $T_0, T_1$ of $n = 2k+4$ points in general position with $\dhappy(T_0, T_1) = 2k$ and $\dfree(T_0, T_1) \le \lceil 3k/2 \rceil + 2$, breaking only \emph{one} happy edge.
-  \item \textbf{Theorem~\ref{thm:minimal} (Minimized 14-point witness \& Lean~4 kernel proof):} There exists an explicit 14-point integer witness in $[0,90] \times [0,82]$ with $\dfree(T_0, T_1) = 8 < 9 = \dhappy(T_0, T_1)$, verified independently by three engines and formally proved inside the Lean~4 kernel with zero \texttt{sorry}, zero \texttt{native\_decide}, and only the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+  \item \textbf{Theorem~\ref{thm:zipper} (Infinite Half-Zipper family):} Conjecture~\ref{conj:main} is \textbf{false} in general position with an unbounded $\Omega(n)$ additive gap ($\dhappy - \dfree \ge \lfloor k/2 \rfloor - 2$) and $\liminf_{k \to \infty} \dhappy / \dfree \ge 4/3$: for every $k \ge 6$, there exist triangulations $T_0, T_1$ of $n = 2k+4$ points in general position with $\dhappy(T_0, T_1) = 2k$ and $\dfree(T_0, T_1) \le \lceil 3k/2 \rceil + 2$, breaking only \emph{one} happy edge (with exact equality verified computationally for $k = 5,\dots,10$).
+  \item \textbf{Theorem~\ref{thm:minimal} (Reduced 14-point counterexample \& Lean~4 kernel proof):} There exists an explicit reduced 14-point integer witness in $[0,90] \times [0,82]$ with $\dfree(T_0, T_1) = 8 < 9 = \dhappy(T_0, T_1)$, checked through three complementary verification paths and formally proved inside the Lean~4 kernel with zero \texttt{sorry}, zero \texttt{native\_decide}, and only the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
 \end{itemize}
 
 \begin{table}[t]
@@ -268,7 +268,25 @@ By~\eqref{eq:sleeve-calc} forward from $\chi_1 = 1$ (since $ab \notin F_1$) and 
 
 First note the \emph{Length-2 Sleeve Cancellation Reduction}: if $F_t$ ($t \in \{1,2\}$) executes a boundary entry $(e_{\mathrm{bnd}} \to e_{\mathrm{cross}})$ on a sleeve triangle and $F_{t+1}$ immediately reverses $(e_{\mathrm{cross}} \to e_{\mathrm{bnd}})$ on the exact same quadrilateral, deleting both flips leaves $T_t$ and $T_{t+2}$ unchanged, preserves validity of all other flips in $F_t, F_{t+1}$, and decreases $\chi_{t+1}$ by~$1$. Iterating this reduction, we assume no such cancellation occurs.
 
-We now exhaust all nine profiles $(\chi_2, \chi_3) \in \{1,2,3\}^2$:
+We now exhaust all nine profiles $(\chi_2, \chi_3) \in \{1,2,3\}^2$, summarized in Table~\ref{tab:ell5-profiles}:
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Summary of all nine crossing-number profiles $(\chi_2, \chi_3) \in \{1,2,3\}^2$ in Part~II ($\ell = 5$) of Theorem~\ref{thm:ell5} after Length-2 Sleeve Cancellation.}
+\label{tab:ell5-profiles}
+\begin{tabular}{@{}llll@{}}
+\toprule
+$(\chi_2, \chi_3)$ & Count & Case & Repair strategy preserving $h = uv$ \\
+\midrule
+$(1,\cdot)$ or $(\cdot,1)$ & 5 & Group~1 & Shift $F_0$ or $F_4$ inward by 1 round $\to$ Part~I ($\ell \le 4$) \\
+$(2,2)$ & 1 & Profile~A (A1, A2(i)--(ii)) & Shift $F_1$ to Group~1, or repair via convex quads on $L$/$R$ \\
+$(2,3),\,(3,2)$ & 2 & Profile~B (B1--B3, rev.\ B3) & Cancel, or repair in convex empty pentagon $(u,v,a,z,x)$ \\
+$(3,3)$ & 1 & Profile~C (C1--C3) & Cancel, or repair via quads $(u,v,a,x)$ and $(u,b,y,v)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \medskip\noindent\textbf{Group 1: $\chi_2 = 1$ or $\chi_3 = 1$ (5 profiles).}
 If $\chi_2 = 1$, then $b_1 = 0$, so $F_1$ touches neither $\tri(u,b,a)$ nor $\tri(v,a,b)$; moving $(uv \to ab)$ from $F_0$ into $F_1$ yields $uv \in T'_1$, reducing to Part~I on $T'_1 \to T_5$.
@@ -335,7 +353,7 @@ At $\ell = 6$, Lemma~\ref{lem:calculus} permits $\chi_3 \ge 4$ for the first tim
 \end{remark}
 
 %======================================================================
-\section{The Half-Zipper Infinite Family: \texorpdfstring{$\Omega(n)$}{Omega(n)} Gap and \texorpdfstring{$4/3$}{4/3} Ratio}
+\section{The Half-Zipper Infinite Family: \texorpdfstring{$\Omega(n)$}{Omega(n)} Gap and \texorpdfstring{$\ge 4/3$}{>= 4/3} Ratio}
 \label{sec:zipper}
 %======================================================================
 
@@ -347,7 +365,7 @@ Meanwhile, a single bypass vertex $b$ sweeping across the reflex fan can still e
 To obtain a genuine parallel speedup, breaking the happy edge $h = u_0 \ell_0$ must \emph{double the rate of fan elimination} (from $1$ edge/round to $2$ edges/round) while simultaneously splitting the remaining work into two \emph{independent parallel halves}.
 This yields our \textbf{Double-Concave-Fan Half-Zipper} construction.
 
-\begin{theorem}[Unbounded Linear Gap and $4/3$ Ratio]
+\begin{theorem}[Unbounded Linear Gap and $\ge 4/3$ Ratio]
 \label{thm:zipper}
 For every integer $k \ge 6$, there exists a point set $S_k \subset \mathbb{R}^2$ of $n = 2k + 4$ points in general position and two triangulations $T_0, T_1$ of $S_k$ such that
 \[
@@ -450,16 +468,16 @@ The total number of parallel rounds is
 \[
   1 + m + 1 + 2(k - m) = 2k - \lfloor k/2 \rfloor + 2 = \lceil 3k/2 \rceil + 2.
 \]
-For $k \ge 6$, $\lceil 3k/2 \rceil + 2 < 2k$, with gap $\dhappy - \dfree \ge \lfloor k/2 \rfloor - 2$ and ratio $\dhappy / \dfree \ge 2k / (\lceil 3k/2 \rceil + 2) \to 4/3$.
+For $k \ge 6$, $\lceil 3k/2 \rceil + 2 < 2k$, with gap $\dhappy - \dfree \ge \lfloor k/2 \rfloor - 2$ and $\dhappy / \dfree \ge 2k / (\lceil 3k/2 \rceil + 2)$, whence $\liminf_{k \to \infty} \dhappy / \dfree \ge 4/3$.
 \end{proof}
 
 \paragraph{Exact computational verification of scaling ($k = 5,\dots,10$).}
-Using our independent Python PySAT verifier (\texttt{py-lab/zipper\_scaling\_probe.py} with \texttt{cadical195}), we realized exact integer general-position instances of the Half-Zipper family for $k = 5, 6, 7, 8, 9, 10$ ($n = 14, \dots, 24$, $h = 6$) and computed both $\dfree$ and $\dhappy$ \emph{exactly} (confirming UNSAT at depth $\dfree - 1$ and at happy depth $2k - 1$).
+Using our separate Python PySAT verifier (\texttt{py-lab/zipper\_scaling\_probe.py} with \texttt{cadical195}), we realized exact integer general-position instances of the Half-Zipper family for $k = 5, 6, 7, 8, 9, 10$ ($n = 14, \dots, 24$, $h = 6$) and computed both $\dfree$ and $\dhappy$ \emph{exactly} (confirming UNSAT at depth $\dfree - 1$ and at happy depth $2k - 1$).
 As shown in Table~\ref{tab:scaling} and Figure~\ref{fig:scaling}, the exact unconstrained distance matches our closed-form upper bound $\lceil 3k/2 \rceil + 2$ with equality for every $k \in \{5,\dots,10\}$.
 
 \begin{table}[t]
 \centering
-\caption{Exact PySAT-verified scaling of the single-broken-edge Half-Zipper family (\texttt{artifacts/zipper\_scaling\_table.json}). For every $k \in \{5,\dots,10\}$, $\dfree$ equals $\lceil 3k/2 \rceil + 2$ and $\dhappy$ equals $2k$.}
+\caption{Exact PySAT-verified scaling of the single-broken-edge Half-Zipper family (\texttt{artifacts/zipper\_scaling\_table.json}). For every $k \in \{5,\dots,10\}$, $\dfree$ equals the proved upper bound $\lceil 3k/2 \rceil + 2$ and $\dhappy$ equals $2k$.}
 \label{tab:scaling}
 \begin{tabular}{@{}rrrrrrrr@{}}
 \toprule
@@ -478,12 +496,12 @@ $k$ & $n = 2k+4$ & $h$ & $m = \lfloor k/2 \rfloor$ & Interior happy & $\dfree(T_
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.76\textwidth]{figures/fig_scaling_plot.pdf}
-  \caption{Exact parallel flip distances $\dhappy(k) = 2k$ versus $\dfree(k) = \lceil 3k/2 \rceil + 2$ for the single-broken-edge Half-Zipper family across $k = 5,\dots,10$ ($n = 14,\dots,24$), illustrating the linear additive gap $\Delta(k) = \lfloor k/2 \rfloor - 2 = \Omega(n)$ and asymptotic $4/3$ ratio.}
+  \caption{Exact parallel flip distances $\dhappy(k) = 2k$ versus the proved upper bound $\dfree(k) \le \lceil 3k/2 \rceil + 2$ (verified with equality for $k = 5,\dots,10$, $n = 14,\dots,24$) for the single-broken-edge Half-Zipper family, illustrating the linear additive gap $\Delta(k) \ge \lfloor k/2 \rfloor - 2 = \Omega(n)$ and asymptotic ratio $\liminf_{k \to \infty} \dhappy(k)/\dfree(k) \ge 4/3$.}
   \label{fig:scaling}
 \end{figure}
 
 %======================================================================
-\section{Discovery Methodology and Minimized 14-Point Witness}
+\section{Discovery Methodology and Reduced 14-Point Counterexample}
 \label{sec:minimal}
 %======================================================================
 
@@ -496,7 +514,7 @@ It is worth documenting \emph{why} Conjecture~\ref{conj:main} resisted empirical
   \item \textbf{Exhaustive all-pairs bitset BFS (Campaign 5):} Using a 14-thread Rust bitset BFS engine across 48 tight non-convex point sets ($n = 10,\dots,14$), we exhaustively tested \textbf{$5.15 \times 10^9$ unordered} ($10.31 \times 10^9$ ordered) triangulation pairs---including $44.23 \times 10^6$ exact pairs at parallel distance $d \in \{6,7,8,9\}$ ($29.63 \times 10^6$ at $d=6$, $13.84 \times 10^6$ at $d=7$, $735{,}154$ at $d=8$, and $17{,}500$ at $d=9$)---and again found \textbf{zero} counterexamples.
 \end{itemize}
 
-The breakthrough came from pivoting from blind search to a sharper theoretical reduction.
+The breakthrough came from pivoting from blind search to a structural theoretical reduction.
 When a single happy edge $h = uv$ is absent during rounds $1,\dots,\ell-1$, the crossing sleeve $S_s(h)$ splits along $uv$ into a left half-polygon $P_L(s)$ and right half-polygon $P_R(s)$---each a simple, empty, weakly-visible polygon evolving via exterior triangle attachments (Type~I) and separated strictly convex ear-clips (Type~II), while crossing swaps (Type~III) leave $P_L(s)$ and $P_R(s)$ invariant.
 We formulated the \emph{Strict Empty Sleeve-Half Conjecture (ESHC)}, which posited that every Euclidean sleeve-half evolution $P_L(s)$ admits a synchronized triangulation schedule $\tau_L(s)$ with $d_p(\tau_L(s), \tau_L(s+1)) \le 1$.
 By replacing the sleeve with $\tau_L(s) \cup \tau_R(s)$, ESHC implies Conjecture~\ref{conj:main}.
@@ -505,12 +523,12 @@ Instead of searching over full triangulation pairs, we attacked ESHC directly vi
 Within \texttt{1.44\,s}, our Rust solver disproved ESHC on a 25-point sleeve ($L = 11, \chi_{\max} = 7$), exposing the exact double-concave-fan bottleneck.
 Lifting that ESHC failure back to full triangulations immediately yielded the Half-Zipper family---producing 12 counterexamples out of 23 tested geometries in \texttt{0.67\,s} (starting at $n = 16, \ell^* = 11$).
 
-\subsection{The Minimized 14-Point Witness}
+\subsection{The Reduced 14-Point Counterexample}
 
 Starting from the 16-point Half-Zipper witness ($\ell^* = 11 < 12$), we applied greedy vertex pruning, target-prefix shortening, and orientation-preserving integer coordinate snapping.
-Allowing a small secondary pocket to collaborate with the main zipper compressed both the point count and the parallel flip distance down to $n = 14$ and $\ell^* = 8 < 9$ on a tiny $[0,90] \times [0,82]$ integer grid.
+Allowing a small secondary pocket to collaborate with the main zipper reduced both the point count and the parallel flip distance down to $n = 14$ and $\ell^* = 8 < 9$ on a compact $[0,90] \times [0,82]$ integer grid (whether a counterexample exists for $n \le 13$ remains open).
 
-\begin{theorem}[Minimized 14-Point Counterexample]
+\begin{theorem}[Reduced 14-Point Counterexample]
 \label{thm:minimal}
 Let $S_{14} = \{p_0, \dots, p_{13}\} \subset \mathbb{Z}^2$ be the 14-point integer set
 \begin{align*}
@@ -567,26 +585,26 @@ Every one of the four broken interior happy edges remains absent for at least fi
 \begin{figure}[p]
   \centering
   \includegraphics[width=0.95\textwidth]{figures/fig_champion_steps.pdf}
-  \caption{All nine triangulations $T_0, \dots, T_8$ along the explicit 8-round parallel flip path of the minimized 14-point witness $S_{14}$ (Theorem~\ref{thm:minimal}, $\dfree = 8 < 9 = \dhappy$). Happy edges are drawn in green (magenta dashed when broken in the next round, amber dotted while absent), flipped-out edges in vermilion dashed, and newly flipped-in edges in blue solid.}
+  \caption{All nine triangulations $T_0, \dots, T_8$ along the explicit 8-round parallel flip path of the reduced 14-point counterexample $S_{14}$ (Theorem~\ref{thm:minimal}, $\dfree = 8 < 9 = \dhappy$). Happy edges are drawn in green (magenta dashed when broken in the next round, amber dotted while absent), flipped-out edges in vermilion dashed, and newly flipped-in edges in blue solid.}
   \label{fig:champion}
 \end{figure}
 
 %======================================================================
-\section{Independent Verification and Kernel-Checked Lean~4 Proof}
+\section{Complementary Verification Paths and Kernel-Checked Lean~4 Proof}
 \label{sec:verification}
 %======================================================================
 
-To make Theorem~\ref{thm:minimal} indisputable, we verified the minimized 14-point witness through three completely independent software stacks and formalized the full disproof of Conjecture~\ref{conj:main} inside the Lean~4 theorem prover~\cite{Moura2021lean4}; all code, witnesses, and reproducible verification scripts are publicly available at \url{https://github.com/JPacoch/parallel-flip-happy-edge}.
+To make Theorem~\ref{thm:minimal} indisputable, we checked the reduced 14-point counterexample through three complementary verification paths (separate Rust and Python encoders plus a Lean~4 kernel proof checking an untrusted CaDiCaL LRAT certificate~\cite{Moura2021lean4}). All code, witnesses, and verification scripts are available at \url{https://github.com/JPacoch/parallel-flip-happy-edge}.
 
-\subsection{Three-Way Independent Verification}
+\subsection{Three Complementary Verification Paths}
 
 \begin{enumerate}
-  \item \textbf{Rust engine (\texttt{rust-hunter}):} Replays $F_0,\dots,F_7$ via exact 64-bit integer predicates without SAT (checking all $\binom{14}{3} = 364$ triples strictly non-collinear, all 33 flipped quadrilaterals strictly convex and empty, and triangle-disjointness in every round), and independently runs both the Search CNF (with Theorem~1 crossing-number pruning from~\cite{daFonseca2026shadoks}) and the minimal Certification CNF via CaDiCaL.
-  \item \textbf{From-scratch Python PySAT verifier (\texttt{py-lab/verify\_independent.py}):} Independently re-implements exact integer geometry, triangulation validation, and SAT encoding using \texttt{cadical195}, confirming $\text{SAT}_{\mathrm{free}}(7) = \text{UNSAT}$, $\text{SAT}_{\mathrm{free}}(8) = \text{SAT}$, $\text{SAT}_{\mathrm{happy}}(8) = \text{UNSAT}$, and $\text{SAT}_{\mathrm{happy}}(9) = \text{SAT}$ (giving exact $\dfree = 8$ and $\dhappy = 9$).
-  \item \textbf{LRAT proof + Lean~4 kernel proof (\texttt{lean-cert}):} Formalizes all geometric definitions, proves the upper bound by direct kernel reflection, proves the one-way soundness of the certification CNF, and replays a trimmed LRAT UNSAT refutation~\cite{CruzFilipe2017lrat} inside Lean's trusted kernel.
+  \item \textbf{Rust engine (\texttt{rust-hunter}):} Replays $F_0,\dots,F_7$ via exact 64-bit integer predicates without SAT (checking all $\binom{14}{3} = 364$ triples strictly non-collinear, all 33 flipped quadrilaterals strictly convex and empty, and triangle-disjointness in every round), and runs both the Search CNF (with Theorem~1 crossing-number pruning from~\cite{daFonseca2026shadoks}) and the certification CNF via CaDiCaL.
+  \item \textbf{Python PySAT verifier (\texttt{py-lab/verify\_independent.py}):} Re-implements exact integer geometry, triangulation validation, and SAT encoding from scratch using \texttt{cadical195}, confirming $\text{SAT}_{\mathrm{free}}(7) = \text{UNSAT}$, $\text{SAT}_{\mathrm{free}}(8) = \text{SAT}$, $\text{SAT}_{\mathrm{happy}}(8) = \text{UNSAT}$, and $\text{SAT}_{\mathrm{happy}}(9) = \text{SAT}$ (giving exact $\dfree = 8$ and $\dhappy = 9$).
+  \item \textbf{LRAT certificate + Lean~4 kernel proof (\texttt{lean-cert}):} Formalizes all geometric definitions, proves the upper bound by direct kernel reflection, proves the one-way soundness of the certification CNF, and replays a trimmed LRAT UNSAT refutation~\cite{CruzFilipe2017lrat} inside Lean's trusted kernel.
 \end{enumerate}
 
-\subsection{Minimal Certification CNF and Zero-Decision UNSAT Certificate}
+\subsection{Certification CNF and Zero-Decision UNSAT Certificate}
 
 Following da Fonseca, Feschet, and Gerard's SAT encoding~\cite{daFonseca2026shadoks}, our certification formula $\operatorname{certCNF}(S, T_0, T_1, \ell)$ introduces Boolean variables $e(t, \text{edge})$ for $0 \le t \le \ell$ and all $M = \binom{n}{2}$ point pairs, and $f(t, q)$ for $0 \le t < \ell$ and all $K$ valid directed empty convex quadrilateral flips $q = (u,v \to u',v')$.
 Crucially, to keep the formal soundness proof short and self-contained, $\operatorname{certCNF}$ \emph{omits} crossing-number pruning (Clause~7 of~\cite{daFonseca2026shadoks}) and pairwise conflict exclusions (Clause~6), retaining only:
@@ -599,12 +617,12 @@ Crucially, to keep the formal soundness proof short and self-contained, $\operat
 For $S_{14}$ at $\ell = 8$, we have $M = 91$ edges and $K = 526$ directed flips (263 empty convex quadrilaterals), giving $9 \cdot 91 + 8 \cdot 526 = 5{,}027$ variables and $48{,}250$ clauses.
 The DIMACS output of Lean's \texttt{certCNF} matches Rust's \texttt{export-cert} bit-for-bit across all $48{,}251$ lines ($614{,}479$ bytes, 0-byte diff).
 
-Running \textbf{CaDiCaL~3.1.0}~\cite{Biere2024cadical} with \texttt{--lrat --no-binary --no-factor} (disabling extension variables) on this $48{,}250$-clause CNF produces a remarkable result: CaDiCaL refutes $\operatorname{certCNF}(S_{14}, T_0, T_8, 8)$ in \texttt{0.01\,s} with \textbf{0 decisions and 1 conflict}---meaning the impossibility of an 8-round happy-preserving path follows by \emph{pure unit propagation} (a pure-RUP proof with zero RAT steps).
-Running \texttt{lrat-trim} compresses CaDiCaL's $4{,}288$ derived clauses down to just \textbf{893 core CNF clauses} ($1.85\%$ of the formula) and \textbf{837 pure-RUP derivation steps} (\texttt{s VERIFIED}).
+Running \textbf{CaDiCaL~3.1.0} (pinned commit~\texttt{e4d9bd9})~\cite{Biere2024cadical,Biere2026cadical310} with \texttt{--lrat --no-binary --no-factor} (disabling extension variables) on this $48{,}250$-clause CNF produces a remarkable result: CaDiCaL refutes $\operatorname{certCNF}(S_{14}, T_0, T_8, 8)$ in \texttt{0.01\,s} with \textbf{0 decisions and 1 conflict}---meaning the impossibility of an 8-round happy-preserving path follows by \emph{pure unit propagation} (a pure-RUP proof with zero RAT steps).
+Running \texttt{lrat-trim}~\texttt{0.2.1-rc3} (pinned commit~\texttt{4231949})~\cite{Biere2026lrattrim} compresses CaDiCaL's $4{,}288$ derived clauses down to just \textbf{893 core CNF clauses} ($1.85\%$ of the formula) and \textbf{837 pure-RUP derivation steps} (\texttt{s VERIFIED}).
 
 \subsection{Self-Contained Lean~4 Kernel Formalization}
 
-Our Lean~4 project (\texttt{lean-cert/}, Lean~\texttt{v4.30.0}, zero Mathlib dependency) consists of five modules:
+Our Lean~4 project (\texttt{lean-cert/}, Lean~\texttt{v4.30.0}, Mathlib-free, depending only on \texttt{LRATCatcher}) consists of five modules:
 \begin{itemize}
   \item \texttt{Geom.lean}: exact \texttt{Int $\times$ Int} points, \texttt{orient2d}, strict general position, proper segment crossing, and empty convex quadrilateral predicates.
   \item \texttt{Flip.lean}: valid triangulations (exact edge count $3n-3-h$, pairwise non-crossing, hull inclusion), triangle-disjoint parallel flips (permitting $F = \emptyset$), \texttt{ValidParallelPath}, and \texttt{HappyPreservingParallelPath}.
@@ -620,6 +638,7 @@ theorem parallel\_happy\_edge\_conjecture\_false :\\
 \hspace*{2em}$\forall$ k $\le$ $\ell$, $\neg$ $\exists$ p, HappyPreservingParallelPath S T$_0$ T$_1$ k p
 \end{quote}
 The upper bound \texttt{witness\_valid\_free\_path} is proved by kernel \texttt{decide}, and the lower bound \texttt{witness\_no\_happy\_path\_le\_8} composes \texttt{witness\_cert\_unsat} with \texttt{no\_happy\_path\_le\_of\_unsat}.
+Thus, once the elementary geometric definitions in \texttt{Geom.lean} and \texttt{Flip.lean} are audited against Section~\ref{sec:prelim}, the entire disproof is checked inside Lean's kernel without trusting any SAT solver or search code.
 A clean \texttt{lake build} completes in under two minutes, a comment-stripped audit confirms zero occurrences of \texttt{sorry}, \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{ofReduceBool}, or \texttt{trustCompiler}, and
 \[
   \texttt{\#print axioms ParallelHappyEdge.parallel\_happy\_edge\_conjecture\_false}
@@ -641,7 +660,7 @@ Our results leave several natural open questions:
 \section*{Acknowledgments and AI-Assisted Methodology Disclosure}
 
 The search pipeline, geometric analysis and manuscript drafting for this work were carried out in an AI-assisted research workflow using \textbf{Gemini 4 Neon}.
-Importantly, the mathematical validity of our results does not depend on trusting any AI system or search heuristic: Theorems~\ref{thm:convex}--\ref{thm:zipper} are proved via direct, self-contained geometric arguments, and the minimized 14-point disproof of Conjecture~\ref{conj:main} (Theorem~\ref{thm:minimal}) is independently cross-checked across three software stacks (Rust, Python/PySAT, and CaDiCaL~3.1.0 LRAT) and formally machine-checked inside the Lean~4 kernel (\texttt{v4.30.0}, Mathlib-free, zero \texttt{sorry}, zero \texttt{native\_decide}, depending solely on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}).
+Importantly, the mathematical validity of our results does not depend on trusting any AI system or search heuristic: Theorems~\ref{thm:convex}--\ref{thm:zipper} are proved via direct, self-contained geometric arguments, and the reduced 14-point disproof of Conjecture~\ref{conj:main} (Theorem~\ref{thm:minimal}) is cross-checked through three complementary verification paths (separate Rust and Python/PySAT implementations plus an untrusted CaDiCaL~3.1.0 LRAT certificate) and formally machine-checked inside the Lean~4 kernel (\texttt{v4.30.0}, Mathlib-free, using \texttt{LRATCatcher}, zero \texttt{sorry}, zero \texttt{native\_decide}, depending solely on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}), reducing trust to Lean's kernel and auditing the elementary definitions in \texttt{Geom.lean} and \texttt{Flip.lean}.
 
 \bibliographystyle{plain}
 \bibliography{references}
