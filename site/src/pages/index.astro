@@ -2,7 +2,7 @@
 import MonographLayout from '../layouts/MonographLayout.astro';
 import WitnessViewer from '../components/WitnessViewer.astro';
 import { m, dm } from '../lib/math';
-import { AUTHOR, GIT, REPO_URL, ghBlob } from '../lib/repo';
+import { AUTHOR, BIBTEX, GIT, REPO_URL, ZENODO_DOI, ZENODO_URL, ghBlob } from '../lib/repo';
 
 const toc = [
   { id: 'result', text: 'Result', level: 2 as const },
@@ -211,7 +211,11 @@ cd parallel-flip-happy-edge
         <code>{AUTHOR.orcid}</code>
       </a>
       ) · <strong>Release:</strong> November 27, 2026 ·{' '}
-      <a href="/paper.pdf" target="_blank" rel="noopener noreferrer">Download preprint PDF</a> ·{' '}
+      <strong>DOI:</strong>{' '}
+      <a href={ZENODO_URL} target="_blank" rel="noopener noreferrer">
+        <code>{ZENODO_DOI}</code>
+      </a>{' '}
+      · <a href="/paper.pdf" target="_blank" rel="noopener noreferrer">Download preprint PDF</a> ·{' '}
       <a href={ghBlob('paper/main.tex')} target="_blank" rel="noopener noreferrer">LaTeX source</a> ·{' '}
       <a href={GIT.commitUrl} target="_blank" rel="noopener noreferrer">
         Pinned commit <code>{GIT.shortSha}</code>
@@ -226,5 +230,12 @@ cd parallel-flip-happy-edge
       in Lean 4 (<code>v4.30.0</code>, standard axioms only) and cross-verified across three
       complementary verification paths.
     </p>
+  </div>
+
+  <h3>Cite this work</h3>
+
+  <div class="cmd-block">
+    <button type="button" class="copy-btn" data-copy={BIBTEX}>Copy</button>
+    <pre><code>{BIBTEX}</code></pre>
   </div>
 </MonographLayout>

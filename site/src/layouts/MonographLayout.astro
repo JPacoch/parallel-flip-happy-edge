@@ -1,7 +1,7 @@
 ---
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
-import { AUTHOR, GIT, REPO_URL, ghBlob } from '../lib/repo';
+import { AUTHOR, GIT, REPO_URL, SITE_URL, ZENODO_DOI, ZENODO_URL, ghBlob } from '../lib/repo';
 import { NOTES, type TocHeading } from '../lib/notes';
 
 export interface Props {
@@ -29,6 +29,33 @@ const isActive = (href: string) => currentPath === href;
 const fullTitle = title === 'Overview'
   ? 'Parallel-Flip Happy Edge Conjecture - Disproof & Lean 4 Formalization'
   : `${title} - Parallel-Flip Happy Edge`;
+
+const siteOrigin = (Astro.site ? Astro.site.toString() : SITE_URL).replace(/\/+$/, '');
+const canonicalUrl = currentPath === '/' ? `${siteOrigin}/` : `${siteOrigin}${currentPath}`;
+
+const scholarlyJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ScholarlyArticle',
+  headline: heroTitle,
+  name: fullTitle,
+  description,
+  url: canonicalUrl,
+  datePublished: '2026-11-27',
+  identifier: ZENODO_URL,
+  sameAs: [ZENODO_URL, REPO_URL],
+  author: {
+    '@type': 'Person',
+    name: AUTHOR.name,
+    url: AUTHOR.website,
+    sameAs: [AUTHOR.orcidUrl, AUTHOR.website],
+    affiliation: {
+      '@type': 'Organization',
+      name: AUTHOR.affiliation,
+    },
+  },
+  isAccessibleForFree: true,
+  license: 'https://creativecommons.org/licenses/by/4.0/',
+};
 ---
 
 <!doctype html>
@@ -38,6 +65,16 @@ const fullTitle = title === 'Overview'
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Parallel-Flip Happy Edge Conjecture" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <script type="application/ld+json" set:html={JSON.stringify(scholarlyJsonLd)} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -206,6 +243,7 @@ const fullTitle = title === 'Overview'
             <a href={AUTHOR.website} target="_blank" rel="noopener noreferrer">jakubpacocha.com ↗</a>
             <a href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a>
             <a href="/paper.pdf" target="_blank" rel="noopener noreferrer">Manuscript PDF ↓</a>
+            <a href={ZENODO_URL} target="_blank" rel="noopener noreferrer">DOI {ZENODO_DOI} ↗</a>
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>
           </div>
         </div>

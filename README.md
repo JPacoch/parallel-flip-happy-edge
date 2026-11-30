@@ -1,11 +1,12 @@
 # Disproof of the Parallel-Flip Happy Edge Conjecture for Planar Triangulations (SoCG 2026)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24599174.svg)](https://doi.org/10.5281/zenodo.24599174)
 [![Lean 4](https://img.shields.io/badge/Lean%204-v4.30.0%20(Mathlib--free)-blue)](lean-cert/ParallelHappyEdge/Counterexample.lean)
 [![Axioms](https://img.shields.io/badge/Axioms-propext%2C%20Classical.choice%2C%20Quot.sound-brightgreen)](#lean-4-kernel-certification)
 [![Zero Sorry](https://img.shields.io/badge/sorry%20%2F%20native__decide-0-brightgreen)](#lean-4-kernel-certification)
 
 **Author:** [Jakub Pacocha](https://www.jakubpacocha.com/) (Independent Researcher) · <pacochp@gmail.com> · ORCID: [`0000-0003-2514-2139`](https://orcid.org/0000-0003-2514-2139) · arXiv: `JPacocha`  
-**Repository:** [github.com/JPacoch/parallel-flip-happy-edge](https://github.com/JPacoch/parallel-flip-happy-edge) · **Paper:** [`paper/main.pdf`](paper/main.pdf)
+**Repository:** [github.com/JPacoch/parallel-flip-happy-edge](https://github.com/JPacoch/parallel-flip-happy-edge) · **DOI:** [`10.5281/zenodo.24599174`](https://doi.org/10.5281/zenodo.24599174) · **Paper:** [`paper/main.pdf`](paper/main.pdf)
 
 We **disprove Conjecture 3** (*the Parallel-Flip Happy Edge Conjecture for Planar Triangulations*) posed by Guilherme D. da Fonseca, Fabien Feschet, and Yan Gerard (*Team Shadoks*, SoCG 2026 / [arXiv:2603.21293](https://arxiv.org/abs/2603.21293)), and provide:
 
@@ -143,7 +144,8 @@ If you use this counterexample, infinite family, Lean 4 formalization, or verifi
   title        = {Disproof of the Parallel-Flip Happy Edge Conjecture for Planar Triangulations},
   year         = {2026},
   howpublished = {Preprint and Lean 4 formalization},
-  url          = {https://github.com/JPacoch/parallel-flip-happy-edge}
+  doi          = {10.5281/zenodo.24599174},
+  url          = {https://doi.org/10.5281/zenodo.24599174}
 }
 ```
 
@@ -154,6 +156,7 @@ If you use this counterexample, infinite family, Lean 4 formalization, or verifi
 - **arXiv:** `JPacocha`
 - **Email:** <pacochp@gmail.com>
 - **Website:** [https://www.jakubpacocha.com/](https://www.jakubpacocha.com/)
+- **DOI (Zenodo):** [https://doi.org/10.5281/zenodo.24599174](https://doi.org/10.5281/zenodo.24599174)
 - **Repository:** [https://github.com/JPacoch/parallel-flip-happy-edge](https://github.com/JPacoch/parallel-flip-happy-edge)
 
 ---

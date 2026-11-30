@@ -1,7 +1,7 @@
 ---
 import MonographLayout from '../layouts/MonographLayout.astro';
 import { m } from '../lib/math';
-import { REPO_URL, ghBlob, ghTree } from '../lib/repo';
+import { BIBTEX, REPO_URL, ZENODO_DOI, ZENODO_URL, ghBlob, ghTree } from '../lib/repo';
 
 const toc = [
   { id: 'three-pillars', text: 'Three complementary verification paths', level: 2 as const },
@@ -9,6 +9,7 @@ const toc = [
   { id: 'one-command', text: 'One-command reproduction', level: 2 as const },
   { id: 'manual-commands', text: 'Manual pillar-by-pillar commands', level: 2 as const },
   { id: 'repo-map', text: 'Repository verification map', level: 2 as const },
+  { id: 'archive-citation', text: 'Archival DOI & BibTeX', level: 2 as const },
 ];
 ---
 
@@ -235,4 +236,20 @@ cd lean-cert && lake build</code></pre>
       ) - Complete record of Campaigns 1–6 and every verification run.
     </li>
   </ul>
+
+  <h2 id="archive-citation">Archival DOI &amp; BibTeX</h2>
+
+  <p>
+    The frozen release archive (code, witnesses, LRAT certificates, Lean 4 formalization, and
+    preprint PDF) is archived on Zenodo under DOI{' '}
+    <a href={ZENODO_URL} target="_blank" rel="noopener noreferrer">
+      <code>{ZENODO_DOI}</code>
+    </a>
+    :
+  </p>
+
+  <div class="cmd-block">
+    <button type="button" class="copy-btn" data-copy={BIBTEX}>Copy</button>
+    <pre><code>{BIBTEX}</code></pre>
+  </div>
 </MonographLayout>

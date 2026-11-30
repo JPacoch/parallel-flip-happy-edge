@@ -5,6 +5,19 @@ export const REPO_OWNER = 'JPacoch';
 export const REPO_NAME = 'parallel-flip-happy-edge';
 export const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
 
+export const SITE_URL = (process.env.SITE_URL || 'https://happy-edge.jakubpacocha.com').replace(/\/+$/, '');
+export const ZENODO_DOI = '10.5281/zenodo.24599174';
+export const ZENODO_URL = `https://doi.org/${ZENODO_DOI}`;
+
+export const BIBTEX = `@misc{pacocha2026parallelhappyedge,
+  author       = {Jakub Pacocha},
+  title        = {Disproof of the Parallel-Flip Happy Edge Conjecture for Planar Triangulations},
+  year         = {2026},
+  howpublished = {Preprint and Lean 4 formalization},
+  doi          = {${ZENODO_DOI}},
+  url          = {${ZENODO_URL}}
+}`;
+
 export const AUTHOR = {
   name: 'Jakub Pacocha',
   affiliation: 'Independent Researcher',
