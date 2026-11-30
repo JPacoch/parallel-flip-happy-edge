@@ -1,0 +1,237 @@
+---
+import MonographLayout from '../layouts/MonographLayout.astro';
+import { m } from '../lib/math';
+import { REPO_URL, ghBlob, ghTree } from '../lib/repo';
+
+const toc = [
+  { id: 'three-pillars', text: 'Three-way independent cross-check', level: 2 as const },
+  { id: 'pinned-tools', text: 'Pinned toolchains & solvers', level: 2 as const },
+  { id: 'one-command', text: 'One-command reproduction', level: 2 as const },
+  { id: 'manual-commands', text: 'Manual pillar-by-pillar commands', level: 2 as const },
+  { id: 'repo-map', text: 'Repository verification map', level: 2 as const },
+];
+---
+
+<MonographLayout
+  title="Verification & Repro"
+  heroTitle="Independent Verification & Reproducibility"
+  heroSubtitle="Every computational and formal claim is independently cross-checked across three separate software stacks-Rust + CaDiCaL 3.1.0 LRAT, from-scratch Python/PySAT, and Lean 4's kernel-and reproducible with one command."
+  toc={toc}
+>
+  <p class="lead">
+    Because our disproof combines a minimized 14-point counterexample, an infinite Half-Zipper
+    family, and SAT-derived UNSAT certificates, we engineered three completely independent
+    verification pillars with zero shared geometry or SAT-encoding code. All three pillars are
+    executed automatically by{' '}
+    <a href={ghBlob('reproduce.sh')} target="_blank" rel="noopener noreferrer">
+      <code>./reproduce.sh</code>
+    </a>.
+  </p>
+
+  <h2 id="three-pillars">Three-way independent cross-check</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Pillar</th>
+          <th>Stack</th>
+          <th>What it independently verifies</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Pillar 1</strong></td>
+          <td>
+            Rust (<code>rust-hunter</code>) + CaDiCaL 3.1.0 + <code>lrat-trim</code>
+          </td>
+          <td>
+            Runs Rust unit tests; replays all 33 flips of{' '}
+            <code>witness_minimized.json</code> via exact 64-bit integer <code>orient2d</code>{' '}
+            (364/364 non-collinear triples, convex empty quads, triangle-disjointness); exports a
+            fresh minimal Cert CNF and checks <code>0</code>-byte <code>cmp</code> parity against{' '}
+            <code>artifacts/witness_minimized_cert.cnf</code>; runs CaDiCaL 3.1.0{' '}
+            <code>--lrat --no-binary --no-factor</code> (UNSAT, exit 20) and verifies both fresh
+            and Lean-imported LRAT proofs with <code>lrat-trim</code> (<code>s VERIFIED</code>).
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Pillar 2</strong></td>
+          <td>
+            Python 3.11+ (<code>py-lab/verify_independent.py</code>) + PySAT <code>cadical195</code>
+          </td>
+          <td>
+            From-scratch exact-integer geometry, triangulation checker, and SAT encoder (zero shared
+            code with Rust or Lean). Runs <code>pytest</code> suite and confirms exact distances on
+            both the minimized 14-point witness (<span set:html={m('d_p^{\\mathrm{free}}=8 < 9=d_p^{\\mathrm{happy}}')} />)
+            and the clean single-broken-edge <span set:html={m('k=6')} /> Half-Zipper
+            (<span set:html={m('n=16,\\; d_p^{\\mathrm{free}}=11 < 12=d_p^{\\mathrm{happy}}')} />).
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Pillar 3</strong></td>
+          <td>
+            Lean 4 (<code>v4.30.0</code>, Mathlib-free, <code>lean-cert/</code>)
+          </td>
+          <td>
+            Runs a comment-stripped static keyword audit confirming 0 occurrences of{' '}
+            <code>sorry</code>/<code>axiom</code>/<code>native_decide</code>/<code>unsafe</code>;
+            executes <code>lake build</code>; and checks exact{' '}
+            <code>#print axioms ParallelHappyEdge.parallel_happy_edge_conjecture_false</code>{' '}
+            matches <code>[propext, Classical.choice, Quot.sound]</code>.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="pinned-tools">Pinned toolchains &amp; solvers</h2>
+
+  <ul>
+    <li>
+      <strong>CaDiCaL 3.1.0:</strong>{' '}
+      <a
+        href="https://github.com/arminbiere/cadical/commit/e4d9bd93af444c6575a908a24da2c4130cb2a1c7"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <code>arminbiere/cadical@e4d9bd93</code>
+      </a>{' '}
+      (exact commit <code>e4d9bd93af444c6575a908a24da2c4130cb2a1c7</code>), invoked with{' '}
+      <code>--lrat --no-binary --no-factor</code> to produce an extension-free ASCII LRAT proof.
+    </li>
+    <li>
+      <strong><code>lrat-trim</code>:</strong>{' '}
+      <a
+        href="https://github.com/arminbiere/lrat-trim/commit/423194927df747528d5b7364806b5b77b2660c12"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <code>arminbiere/lrat-trim@42319492</code>
+      </a>{' '}
+      (exact commit <code>423194927df747528d5b7364806b5b77b2660c12</code>), trimming 4,288
+      derived clauses down to 893 UNSAT-core clauses and 837 pure-RUP steps.
+    </li>
+    <li>
+      <strong>Lean 4:</strong>{' '}
+      Pinned via{' '}
+      <a href={ghBlob('lean-cert/lean-toolchain')} target="_blank" rel="noopener noreferrer">
+        <code>lean-cert/lean-toolchain</code>
+      </a>{' '}
+      to <code>leanprover/lean4:v4.30.0</code>, depending only on{' '}
+      <a href="https://github.com/leansolving/lrat-catcher" target="_blank" rel="noopener noreferrer">
+        <code>LRATCatcher</code>
+      </a>{' '}
+      (no Mathlib).
+    </li>
+    <li>
+      <strong>Rust &amp; Python:</strong>{' '}
+      Rust edition 2021 (<code>cargo</code>) + C++ compiler (<code>g++</code>/<code>make</code>)
+      and Python 3.11+ managed via{' '}
+      <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener noreferrer"><code>uv</code></a>.
+    </li>
+  </ul>
+
+  <h2 id="one-command">One-command reproduction</h2>
+
+  <p>
+    On a fresh clone (where <code>./tools/</code> is gitignored), pass <code>--build-tools</code>{' '}
+    once to clone and compile the exact pinned CaDiCaL 3.1.0 and <code>lrat-trim</code> commits
+    into <code>./tools/</code> and run all three verification pillars:
+  </p>
+
+  <div class="cmd-block">
+    <button
+      type="button"
+      class="copy-btn"
+      data-copy={`git clone ${REPO_URL}.git\ncd parallel-flip-happy-edge\n./reproduce.sh --build-tools`}
+    >
+      Copy
+    </button>
+    <pre><code>git clone {REPO_URL}.git
+cd parallel-flip-happy-edge
+./reproduce.sh --build-tools</code></pre>
+  </div>
+
+  <p>
+    Once <code>./tools/</code> is built, re-run all three pillars with <code>./reproduce.sh</code>,
+    or run Pillars 1 &amp; 2 only (skipping Lean's ~1m 40s cold build) in roughly 5 seconds:
+  </p>
+
+  <div class="cmd-block">
+    <button type="button" class="copy-btn" data-copy="./reproduce.sh --fast">Copy</button>
+    <pre><code>./reproduce.sh --fast</code></pre>
+  </div>
+
+  <h2 id="manual-commands">Manual pillar-by-pillar commands</h2>
+
+  <div class="cmd-block">
+    <button
+      type="button"
+      class="copy-btn"
+      data-copy={`# Pillar 1: Rust + CaDiCaL + lrat-trim\ncargo test --manifest-path rust-hunter/Cargo.toml\n./rust-hunter/target/release/rust-hunter eval-json --threads 1 artifacts/witness_minimized.json\n./tools/bin/lrat-trim artifacts/witness_minimized_cert.cnf lean-cert/certs/witness_minimized_trimmed.lrat`}
+    >
+      Copy
+    </button>
+    <pre><code># Pillar 1: Rust + CaDiCaL + lrat-trim
+cargo test --manifest-path rust-hunter/Cargo.toml
+./rust-hunter/target/release/rust-hunter eval-json --threads 1 artifacts/witness_minimized.json
+./tools/bin/lrat-trim artifacts/witness_minimized_cert.cnf lean-cert/certs/witness_minimized_trimmed.lrat</code></pre>
+  </div>
+
+  <div class="cmd-block">
+    <button
+      type="button"
+      class="copy-btn"
+      data-copy={`# Pillar 2: Independent Python exact-int + PySAT\n(cd py-lab && uv sync)\npy-lab/.venv/bin/pytest -q py-lab/test_verify.py\npy-lab/.venv/bin/python py-lab/verify_independent.py --verify-witness artifacts/witness_minimized.json --find-d-happy`}
+    >
+      Copy
+    </button>
+    <pre><code># Pillar 2: Independent Python exact-int + PySAT
+(cd py-lab && uv sync)
+py-lab/.venv/bin/pytest -q py-lab/test_verify.py
+py-lab/.venv/bin/python py-lab/verify_independent.py --verify-witness artifacts/witness_minimized.json --find-d-happy</code></pre>
+  </div>
+
+  <div class="cmd-block">
+    <button type="button" class="copy-btn" data-copy={`# Pillar 3: Lean 4 kernel build (~1m 40s cold)\ncd lean-cert && lake build`}>Copy</button>
+    <pre><code># Pillar 3: Lean 4 kernel build (~1m 40s cold)
+cd lean-cert && lake build</code></pre>
+  </div>
+
+  <h2 id="repo-map">Repository verification map</h2>
+
+  <ul>
+    <li>
+      <a href={ghBlob('reproduce.sh')} target="_blank" rel="noopener noreferrer"><code>reproduce.sh</code></a>{' '}
+      - End-to-end 3-pillar verification harness.
+    </li>
+    <li>
+      <a href={ghTree('rust-hunter')} target="_blank" rel="noopener noreferrer"><code>rust-hunter/</code></a>{' '}
+      - High-throughput Rust geometry, differential SAT oracle, <code>export-cert</code>, and
+      14-thread bitset <code>allpairs-bfs</code> engine.
+    </li>
+    <li>
+      <a href={ghBlob('py-lab/verify_independent.py')} target="_blank" rel="noopener noreferrer">
+        <code>py-lab/verify_independent.py</code>
+      </a>{' '}
+      &amp;{' '}
+      <a href={ghBlob('py-lab/zipper_scaling_probe.py')} target="_blank" rel="noopener noreferrer">
+        <code>py-lab/zipper_scaling_probe.py</code>
+      </a>{' '}
+      - Independent Python/PySAT witness verifier and exact <span set:html={m('k=5..10')} /> scaling
+      probe.
+    </li>
+    <li>
+      <a href={ghTree('lean-cert/ParallelHappyEdge')} target="_blank" rel="noopener noreferrer">
+        <code>lean-cert/ParallelHappyEdge/</code>
+      </a>{' '}
+      - Complete Lean 4 <code>v4.30.0</code> kernel formalization.
+    </li>
+    <li>
+      <a href="/notes/lab-log">Full experimental lab log</a> (
+      <a href={ghBlob('LAB_LOG.md')} target="_blank" rel="noopener noreferrer"><code>LAB_LOG.md</code></a>
+      ) - Complete record of Campaigns 1–6 and every verification run.
+    </li>
+  </ul>
+</MonographLayout>

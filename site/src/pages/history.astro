@@ -1,0 +1,334 @@
+---
+import MonographLayout from '../layouts/MonographLayout.astro';
+import { m } from '../lib/math';
+import { ghBlob } from '../lib/repo';
+
+const toc = [
+  { id: 'context', text: 'The happy-edge question across flip models', level: 2 as const },
+  { id: 'timeline', text: 'Scientific timeline (1988–2026)', level: 2 as const },
+  { id: 'comparison', text: 'Comparison across models', level: 2 as const },
+  { id: 'bibliography', text: 'Verified bibliography', level: 2 as const },
+];
+---
+
+<MonographLayout
+  title="Problem history"
+  heroTitle="Problem History in the Scientific Community"
+  heroSubtitle="Nearly four decades of diagonal flips, happy-edge properties, and parallel reconfiguration-from Sleator–Tarjan–Thurston (1988) through CG:SHOP 2026 and SoCG 2026 Conjecture 3 to this resolution."
+  toc={toc}
+>
+  <p class="lead">
+    Whenever two geometric configurations share a common edge{' '}
+    <span set:html={m('e \\in T_0 \\cap T_1')} />, it is tempting to lock{' '}
+    <span set:html={m('e')} /> in place and decompose the reconfiguration problem into smaller
+    subproblems. Across nearly forty years of computational geometry, determining when this{' '}
+    <em>happy edge property</em> holds-and when temporarily breaking a shared edge enables a
+    strictly shorter reconfiguration-has repeatedly reshaped both complexity theory and practical
+    solvers.
+  </p>
+
+  <h2 id="context">The happy-edge question across flip models</h2>
+
+  <p>
+    In <em>sequential</em> (single-flip) triangulation reconfiguration, the dichotomy between
+    convex position (where happy edges are always preserved) and general position (where breaking a
+    happy edge can yield a quadratic speedup) has been classical since the 1990s. When the
+    community shifted focus to <em>parallel</em> (simultaneous) diagonal flips-culminating in the
+    CG:SHOP 2026 Challenge-classical double-chain counterexamples collapsed to a tie, leaving the
+    parallel happy edge property wide open until 2026.
+  </p>
+
+  <h2 id="timeline">Scientific timeline (1988–2026)</h2>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">1988</div>
+      <h3 class="timeline-title">Sleator, Tarjan, and Thurston - Convex Position &amp; Edge Contraction</h3>
+      <div class="timeline-meta">
+        <em>Journal of the American Mathematical Society</em>, 1(3):647–681 ·{' '}
+        <a href="https://doi.org/10.1090/S0894-0347-1988-0928904-4" target="_blank" rel="noopener noreferrer">
+          DOI: 10.1090/S0894-0347-1988-0928904-4
+        </a>
+      </div>
+      <p>
+        Proved that for sequential diagonal flips (equivalently, binary-tree rotations) of a convex
+        polygon, every shared diagonal <span set:html={m('e \\in T_0 \\cap T_1')} /> is preserved by
+        some shortest flip sequence, via an edge-contraction projection. Our Theorem 1 shows that
+        this exact contraction preserves pairwise triangle-disjointness and therefore extends
+        directly to parallel flips in convex position.
+      </p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">1996</div>
+      <h3 class="timeline-title">Hanke, Ottmann, and Schuierer - Crossing Bounds for Flip Distance</h3>
+      <div class="timeline-meta">
+        <em>Journal of Universal Computer Science</em>, 2(8):570–579
+      </div>
+      <p>
+        Bounded the sequential edge-flip distance between triangulations of a general-position
+        point set by the number of edge crossings, initiating systematic study of how crossing
+        geometry governs shortest flip sequences beyond convex polygons.
+      </p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">1999</div>
+      <h3 class="timeline-title">Hurtado, Noy, and Urrutia - Double-Chains Break the Sequential Happy Edge Property</h3>
+      <div class="timeline-meta">
+        <em>Discrete &amp; Computational Geometry</em>, 22(3):333–346 ·{' '}
+        <a href="https://doi.org/10.1007/PL00009464" target="_blank" rel="noopener noreferrer">
+          DOI: 10.1007/PL00009464
+        </a>
+      </div>
+      <p>
+        Introduced double-chain point sets showing that in general position, locking a single happy
+        edge can inflate sequential flip distance from <span set:html={m('\\Theta(n)')} /> to{' '}
+        <span set:html={m('\\Theta(n^2)')} />-a dramatic <span set:html={m('\\Omega(n)')} />{' '}
+        multiplicative failure of the sequential happy edge property. Under parallel flips, however,
+        anti-diagonal pipelining collapses the <span set:html={m('(m-1)^2')} /> interior flips to{' '}
+        <span set:html={m('2m-3')} /> parallel rounds, erasing the gap.
+      </p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">2007</div>
+      <h3 class="timeline-title">Bose, Czyzowicz, Gao, Morin, and Wood - Simultaneous Diagonal Flips</h3>
+      <div class="timeline-meta">
+        <em>Journal of Graph Theory</em>, 54(4):307–330 ·{' '}
+        <a href="https://doi.org/10.1002/jgt.20214" target="_blank" rel="noopener noreferrer">
+          DOI: 10.1002/jgt.20214
+        </a>
+      </div>
+      <p>
+        Formalized simultaneous (parallel) diagonal flips in plane triangulations and established
+        fundamental diameter and reconfiguration bounds for the parallel flip model.
+      </p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">2014–2015</div>
+      <h3 class="timeline-title">Pilz (2014) &amp; Lubiw–Pathak (2015) - Hardness of Sequential Flip Distance</h3>
+      <div class="timeline-meta">
+        <em>Computational Geometry</em> 47(5):589–604 (
+        <a href="https://doi.org/10.1016/j.comgeo.2014.01.001" target="_blank" rel="noopener noreferrer">
+          DOI: 10.1016/j.comgeo.2014.01.001
+        </a>
+        ) · <em>Computational Geometry</em> 49:17–23 (
+        <a href="https://doi.org/10.1016/j.comgeo.2014.11.001" target="_blank" rel="noopener noreferrer">
+          DOI: 10.1016/j.comgeo.2014.11.001
+        </a>
+        )
+      </div>
+      <p>
+        Exploited double-chain and reflex-channel mechanisms (alongside concurrent work by
+        Aichholzer, Mulzer, and Pilz on flip distance in simple polygons) to prove that computing
+        sequential flip distance between triangulations of a point set is NP-complete (Lubiw &amp;
+        Pathak) and APX-hard (Pilz).
+      </p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">March 2026</div>
+      <h3 class="timeline-title">CG:SHOP 2026 &amp; da Fonseca–Feschet–Gerard Pose Conjecture 3 (SoCG 2026)</h3>
+      <div class="timeline-meta">
+        Aichholzer et al.,{' '}
+        <a href="https://arxiv.org/abs/2603.18812" target="_blank" rel="noopener noreferrer">
+          arXiv:2603.18812
+        </a>{' '}
+        · da Fonseca, Feschet, &amp; Gerard, <em>SoCG 2026</em> (LIPIcs 367:107:1–107:7,{' '}
+        <a href="https://doi.org/10.4230/LIPIcs.SoCG.2026.107" target="_blank" rel="noopener noreferrer">
+          DOI: 10.4230/LIPIcs.SoCG.2026.107
+        </a>
+        ,{' '}
+        <a href="https://arxiv.org/abs/2603.21293" target="_blank" rel="noopener noreferrer">
+          arXiv:2603.21293
+        </a>
+        )
+      </div>
+      <p>
+        The CG:SHOP 2026 Challenge focused on central triangulations under parallel flips. In their
+        1st-place SoCG 2026 paper (<em>Team Shadoks</em>), da Fonseca, Feschet, and Gerard found
+        that locking all happy edges in their exact SAT solver matched the unconstrained parallel
+        optimum on all 189 benchmark instances solved to optimality (out of 250), and formally posed
+        <strong>Conjecture 3</strong>: the Parallel-Flip Happy Edge Conjecture for Planar
+        Triangulations.
+      </p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">November 3, 2026</div>
+      <h3 class="timeline-title">Aichholzer, Dorfer, Kramer, Rieck, &amp; Vogtenhuber - Plane Spanning Trees Disproof</h3>
+      <div class="timeline-meta">
+        <a href="https://arxiv.org/abs/2611.05300" target="_blank" rel="noopener noreferrer">
+          arXiv:2611.05300
+        </a>
+      </div>
+      <p>
+        Disproved the analogous Happy Edge Conjecture for <em>plane spanning trees</em>,
+        constructing counterexamples on 16 points in general position and 30 points in convex
+        position-highlighting a sharp contrast with triangulations, where convex position remains
+        unconditionally true.
+      </p>
+    </div>
+
+    <div class="timeline-item highlight">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">November 27, 2026</div>
+      <h3 class="timeline-title">This Work - Resolution of SoCG 2026 Conjecture 3 &amp; Lean 4 Kernel Proof</h3>
+      <div class="timeline-meta">
+        Jakub Pacocha ·{' '}
+        <a href="/paper.pdf" target="_blank" rel="noopener noreferrer">Preprint PDF</a> ·{' '}
+        <a href="/lean">Lean 4 kernel formalization</a>
+      </div>
+      <p>
+        Proves Conjecture 3 holds unconditionally in convex position (Theorem 1) and for all{' '}
+        <span set:html={m('\\ell \\le 5')} /> in general position (Theorem 2), and disproves
+        Conjecture 3 in general position via the infinite Double-Concave-Fan Half-Zipper family
+        (<span set:html={m('\\Omega(n)')} /> linear gap, <span set:html={m('\\liminf \\ge 4/3')} />{' '}
+        ratio, single broken edge; Theorem 3) and a minimized 14-point integer witness (
+        <span set:html={m('d_p^{\\mathrm{free}} = 8 < 9 = d_p^{\\mathrm{happy}}')} />; Theorem 4)
+        certified inside Lean 4's kernel with zero <code>sorry</code> and zero{' '}
+        <code>native_decide</code>.
+      </p>
+    </div>
+  </div>
+
+  <h2 id="comparison">Comparison across flip models</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Reconfiguration model</th>
+          <th>Convex position</th>
+          <th>General position</th>
+          <th>Known worst-case gap</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Sequential triangulation flips</td>
+          <td><strong>True</strong> (Sleator–Tarjan–Thurston 1988)</td>
+          <td><strong>False</strong> (Hurtado–Noy–Urrutia 1999)</td>
+          <td><span set:html={m('\\Theta(n^2)')} /> vs. <span set:html={m('\\Theta(n)')} /> (<span set:html={m('\\Omega(n)')} /> ratio)</td>
+        </tr>
+        <tr>
+          <td>Plane spanning tree flips</td>
+          <td><strong>False</strong> (<span set:html={m('n = 30')} />, Aichholzer et al. 2026)</td>
+          <td><strong>False</strong> (<span set:html={m('n = 16')} />, Aichholzer et al. 2026)</td>
+          <td>Counterexamples in both regimes</td>
+        </tr>
+        <tr>
+          <td><strong>Parallel triangulation flips</strong> (this work)</td>
+          <td><strong>True</strong> (Theorem 1)</td>
+          <td>
+            <strong>True</strong> for <span set:html={m('\\ell \\le 5')} /> (Thm. 2);{' '}
+            <strong>False</strong> for <span set:html={m('n \\ge 14, \\ell \\ge 8')} /> (Thms. 3–4)
+          </td>
+          <td><span set:html={m('\\Omega(n)')} /> additive, <span set:html={m('\\liminf \\ge 4/3')} /> ratio</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="bibliography">Verified bibliography</h2>
+
+  <p>
+    Full BibTeX entries are maintained in{' '}
+    <a href={ghBlob('paper/references.bib')} target="_blank" rel="noopener noreferrer">
+      <code>paper/references.bib</code>
+    </a>
+    :
+  </p>
+
+  <ol>
+    <li>
+      D. D. Sleator, R. E. Tarjan, and W. P. Thurston. <em>Rotation Distance, Triangulations, and
+      Hyperbolic Geometry.</em> J. Amer. Math. Soc. 1(3):647–681, 1988.{' '}
+      <a href="https://doi.org/10.1090/S0894-0347-1988-0928904-4" target="_blank" rel="noopener noreferrer">
+        doi:10.1090/S0894-0347-1988-0928904-4
+      </a>
+    </li>
+    <li>
+      S. Hanke, T. Ottmann, and S. Schuierer. <em>The Edge-Flipping Distance of Triangulations.</em>{' '}
+      J. Universal Computer Science 2(8):570–579, 1996.
+    </li>
+    <li>
+      F. Hurtado, M. Noy, and J. Urrutia. <em>Flipping Edges in Triangulations.</em> Discrete &amp;
+      Computational Geometry 22(3):333–346, 1999.{' '}
+      <a href="https://doi.org/10.1007/PL00009464" target="_blank" rel="noopener noreferrer">
+        doi:10.1007/PL00009464
+      </a>
+    </li>
+    <li>
+      P. Bose, J. Czyzowicz, Z. Gao, P. Morin, and D. R. Wood. <em>Simultaneous Diagonal Flips in
+      Plane Triangulations.</em> J. Graph Theory 54(4):307–330, 2007.{' '}
+      <a href="https://doi.org/10.1002/jgt.20214" target="_blank" rel="noopener noreferrer">
+        doi:10.1002/jgt.20214
+      </a>
+    </li>
+    <li>
+      A. Pilz. <em>Flip Distance Between Triangulations of a Planar Point Set is APX-Hard.</em>{' '}
+      Computational Geometry 47(5):589–604, 2014.{' '}
+      <a href="https://doi.org/10.1016/j.comgeo.2014.01.001" target="_blank" rel="noopener noreferrer">
+        doi:10.1016/j.comgeo.2014.01.001
+      </a>
+    </li>
+    <li>
+      A. Lubiw and V. Pathak. <em>Flip Distance Between Two Triangulations of a Point Set is
+      NP-Complete.</em> Computational Geometry 49:17–23, 2015.{' '}
+      <a href="https://doi.org/10.1016/j.comgeo.2014.11.001" target="_blank" rel="noopener noreferrer">
+        doi:10.1016/j.comgeo.2014.11.001
+      </a>
+    </li>
+    <li>
+      O. Aichholzer, J. Dorfer, S. P. Fekete, P. Keldenich, P. Kramer, D. Krupke, and S. Schirra.{' '}
+      <em>Central Triangulation under Parallel Flip Operations: The CG:SHOP Challenge 2026.</em>{' '}
+      2026.{' '}
+      <a href="https://arxiv.org/abs/2603.18812" target="_blank" rel="noopener noreferrer">
+        arXiv:2603.18812
+      </a>
+    </li>
+    <li>
+      G. D. da Fonseca, F. Feschet, and Y. Gerard. <em>Shadoks Approach to Parallel Reconfiguration
+      of Triangulations.</em> SoCG 2026, LIPIcs 367:107:1–107:7, 2026.{' '}
+      <a href="https://doi.org/10.4230/LIPIcs.SoCG.2026.107" target="_blank" rel="noopener noreferrer">
+        doi:10.4230/LIPIcs.SoCG.2026.107
+      </a>{' '}
+      ·{' '}
+      <a href="https://arxiv.org/abs/2603.21293" target="_blank" rel="noopener noreferrer">
+        arXiv:2603.21293
+      </a>
+    </li>
+    <li>
+      O. Aichholzer, J. Dorfer, P. Kramer, C. Rieck, and B. Vogtenhuber. <em>Counterexamples to the
+      Happy Edge Conjecture in Plane Spanning Trees.</em> 2026.{' '}
+      <a href="https://arxiv.org/abs/2611.05300" target="_blank" rel="noopener noreferrer">
+        arXiv:2611.05300
+      </a>
+    </li>
+    <li>
+      A. Biere et al. (<em>CaDiCaL 2.0</em>, CAV 2024,{' '}
+      <a href="https://doi.org/10.1007/978-3-031-65627-9_7" target="_blank" rel="noopener noreferrer">
+        doi:10.1007/978-3-031-65627-9_7
+      </a>
+      ); L. Cruz-Filipe et al. (<em>Efficient Certified RAT Verification</em>, CADE 26,{' '}
+      <a href="https://doi.org/10.1007/978-3-319-63046-5_14" target="_blank" rel="noopener noreferrer">
+        doi:10.1007/978-3-319-63046-5_14
+      </a>
+      ); L. de Moura &amp; S. Ullrich (<em>The Lean 4 Theorem Prover</em>, CADE 28,{' '}
+      <a href="https://doi.org/10.1007/978-3-030-79876-5_37" target="_blank" rel="noopener noreferrer">
+        doi:10.1007/978-3-030-79876-5_37
+      </a>
+      ).
+    </li>
+  </ol>
+</MonographLayout>

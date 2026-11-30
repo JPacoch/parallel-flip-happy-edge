@@ -1,0 +1,910 @@
+---
+import witness from '../data/witness.json';
+
+export interface Props {
+  id?: string;
+  compact?: boolean;
+}
+
+const { id = 'witness-viewer', compact = false } = Astro.props;
+
+const points = witness.points as [number, number][];
+const freeStates = witness.free_states as [number, number][][];
+const freeFlips = witness.free_flips as [number, number, number, number][][];
+const happyEdges = witness.happy_edges as [number, number][];
+const brokenHappy: [number, number][] = [
+  [1, 6],
+  [2, 3],
+  [7, 8],
+  [9, 11],
+];
+
+// Convex hull boundary edges (7 hull edges for h = 7):
+// Hull CCW order: (13, 6, 12, 0, 5, 2, 1)
+const hullEdges: [number, number][] = [
+  [0, 5],
+  [0, 12],
+  [1, 2],
+  [1, 13],
+  [2, 5],
+  [6, 12],
+  [6, 13],
+];
+
+const roundNotes: string[] = [
+  'Initial state T₀: apex p₀ holds 10 interior fan diagonals. Next round F₀ breaks happy edges (1,6) → (0,13) and (9,11) → (7,10), splitting the corridor.',
+  'After F₀ (4 flips): (1,6) and (9,11) are broken; splitter edge (0,13) separates p₀’s upper and lower fans. Next round F₁ peels both chains simultaneously.',
+  'After F₁ (5 flips): all four broken happy edges (1,6), (2,3), (7,8), (9,11) are now simultaneously absent as splitter p₁₃ sweeps into the corridor.',
+  'After F₂ (4 flips): p₁₃ has peeled two diagonals per round on both chains; next round F₃ executes the halfway cut (0,13) → (4,9).',
+  'After F₃ (3 flips): the halfway diagonal (4,9) splits the corridor into interior-disjoint left and right halves that now clear in parallel.',
+  'After F₄ (3 flips): left pocket unwinds p₁₃’s fan while right pocket advances p₀’s remaining fan; next round F₅ restores happy edge (9,11).',
+  'After F₅ (3 flips): happy edge (9,11) is restored (absent 5 rounds). Next round F₆ executes 5 simultaneous flips and restores (7,8).',
+  'After F₆ (5 flips): happy edge (7,8) is restored (absent 5 rounds). Final round F₇ executes 6 flips, restoring (2,3) and (1,6) to reach T₈.',
+  'Target state T₈ reached in ℓ = 8 parallel rounds (33 unit flips total). Every happy edge is restored; no happy-preserving path of length ≤ 8 exists (d_p^happy = 9).',
+];
+
+// Coordinate transform to SVG space (640 x 470), y-up Cartesian
+const W = 640;
+const H = 470;
+const padX = 52;
+const padY = 44;
+const maxX = 90;
+const maxY = 82;
+const scale = Math.min((W - 2 * padX) / maxX, (H - 2 * padY) / maxY);
+const offsetX = (W - maxX * scale) / 2;
+const offsetY = (H - maxY * scale) / 2;
+
+const svgPoints = points.map(([x, y]) => [
+  Number((offsetX + x * scale).toFixed(2)),
+  Number((H - offsetY - y * scale).toFixed(2)),
+]);
+
+// Hand-tuned non-overlapping label offsets for all 14 vertices (especially close pairs 1/2 and 4/5)
+const labelOffsets: [number, number][] = [
+  [14, 4],    // 0: (90,9) right apex
+  [-15, 11],  // 1: (0,71) close to 2
+  [-11, -13], // 2: (1,72) top-left
+  [-2, -14],  // 3: (34,78) upper chain
+  [-11, -13], // 4: (46,81) close to 5
+  [12, -11],  // 5: (49,82) top-right
+  [-14, 14],  // 6: (22,26) lower chain
+  [-6, 17],   // 7: (33,23)
+  [-4, 17],   // 8: (41,21)
+  [0, 17],    // 9: (56,17)
+  [4, 16],    // 10: (67,12)
+  [8, 15],    // 11: (79,6)
+  [12, 14],   // 12: (89,0) bottom-right
+  [-17, 4],   // 13: (0,54) left splitter
+];
+
+// Initial SSR rendering helpers for T_0 so page looks crisp before JS runs
+const edgeKey = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`);
+const happySet = new Set(happyEdges.map(([a, b]) => edgeKey(a, b)));
+const hullSet = new Set(hullEdges.map(([a, b]) => edgeKey(a, b)));
+const f0OutSet = new Set(freeFlips[0].map(([u, v]) => edgeKey(u, v)));
+
+const viewerData = {
+  points,
+  svgPoints,
+  labelOffsets,
+  freeStates,
+  freeFlips,
+  happyEdges,
+  hullEdges,
+  brokenHappy,
+  roundNotes,
+};
+---
+
+<div class={`witness-widget ${compact ? 'witness-compact' : ''}`} id={id} data-witness-root>
+  <div class="wv-toolbar">
+    <div class="wv-nav-controls">
+      <button type="button" class="wv-btn" data-action="prev" aria-label="Previous state">← Prev</button>
+      <button type="button" class="wv-btn wv-btn-primary" data-action="play" aria-label="Play or pause sequence">▶ Play</button>
+      <button type="button" class="wv-btn" data-action="next" aria-label="Next state">Next →</button>
+    </div>
+
+    <div class="wv-round-pills" role="tablist" aria-label="Triangulation round">
+      {freeStates.map((_, idx) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          class={`wv-pill ${idx === 0 ? 'is-active' : ''}`}
+          data-step={idx}
+        >
+          T<sub>{idx}</sub>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="wv-toggles">
+    <label class="wv-toggle">
+      <input type="checkbox" data-toggle="happy" checked />
+      <span><i class="swatch swatch-happy"></i>Happy edges (18)</span>
+    </label>
+    <label class="wv-toggle">
+      <input type="checkbox" data-toggle="broken" checked />
+      <span><i class="swatch swatch-broken"></i>Absent happy ghosts</span>
+    </label>
+    <label class="wv-toggle">
+      <input type="checkbox" data-toggle="quads" checked />
+      <span><i class="swatch swatch-quad"></i>Flipped quads &amp; diagonals</span>
+    </label>
+    <label class="wv-toggle">
+      <input type="checkbox" data-toggle="labels" checked />
+      <span>Vertex labels</span>
+    </label>
+  </div>
+
+  <div class="wv-canvas-wrap">
+    <svg
+      class="wv-svg"
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label="Interactive triangulation of the 14-point counterexample"
+      data-svg
+    >
+      <!-- Subtle coordinate grid backdrop -->
+      <g class="wv-grid" opacity="0.45">
+        <rect x="0" y="0" width={W} height={H} fill="#FFFDFB" />
+      </g>
+
+      <!-- Layer 1: Flipped quad fills -->
+      <g data-layer="quads">
+        {freeFlips[0].map(([u, v, x, y]) => {
+          const pts = [u, x, v, y].map((idx) => `${svgPoints[idx][0]},${svgPoints[idx][1]}`).join(' ');
+          return <polygon points={pts} fill="rgba(185, 56, 44, 0.08)" stroke="none" />;
+        })}
+      </g>
+
+      <!-- Layer 2: Base triangulation edges -->
+      <g data-layer="edges">
+        {freeStates[0].map(([a, b]) => {
+          const k = edgeKey(a, b);
+          const isHull = hullSet.has(k);
+          const isHappy = happySet.has(k);
+          const isOut = f0OutSet.has(k);
+          let stroke = '#8E858E';
+          let width = 1.35;
+          let dash = '';
+          if (isHappy) {
+            stroke = '#2A7B45';
+            width = isHull ? 2.2 : 2.1;
+          }
+          if (isOut && isHappy) {
+            stroke = '#A61C5C';
+            width = 2.6;
+            dash = '6 4';
+          } else if (isOut) {
+            stroke = '#C23B2B';
+            width = 2.2;
+            dash = '5 3.5';
+          }
+          return (
+            <line
+              x1={svgPoints[a][0]}
+              y1={svgPoints[a][1]}
+              x2={svgPoints[b][0]}
+              y2={svgPoints[b][1]}
+              stroke={stroke}
+              stroke-width={width}
+              stroke-dasharray={dash || undefined}
+              stroke-linecap="round"
+            />
+          );
+        })}
+      </g>
+
+      <!-- Layer 3: Absent broken happy edges (dashed amber ghosts) -->
+      <g data-layer="ghosts"></g>
+
+      <!-- Layer 4: Vertices -->
+      <g data-layer="vertices">
+        {svgPoints.map(([sx, sy], idx) => {
+          const isSpecial = idx === 0 || idx === 13;
+          return (
+            <g>
+              <circle
+                cx={sx}
+                cy={sy}
+                r={isSpecial ? 5.2 : 4.1}
+                fill={idx === 0 ? '#6B3050' : idx === 13 ? '#22559C' : '#231B23'}
+                stroke="#FFFDFB"
+                stroke-width="1.5"
+              />
+            </g>
+          );
+        })}
+      </g>
+
+      <!-- Layer 5: Vertex Labels -->
+      <g data-layer="labels">
+        {svgPoints.map(([sx, sy], idx) => (
+          <text
+            x={sx + labelOffsets[idx][0]}
+            y={sy + labelOffsets[idx][1]}
+            text-anchor="middle"
+            dominant-baseline="central"
+            font-family="JetBrains Mono, monospace"
+            font-size="11.5"
+            font-weight={idx === 0 || idx === 13 ? '600' : '500'}
+            fill={idx === 0 ? '#6B3050' : idx === 13 ? '#22559C' : '#231B23'}
+          >
+            {idx}
+          </text>
+        ))}
+      </g>
+    </svg>
+  </div>
+
+  <div class="wv-legend">
+    <span><i class="lg lg-happy"></i>Happy edge</span>
+    <span><i class="lg lg-break"></i>Breaking happy edge</span>
+    <span><i class="lg lg-ghost"></i>Absent happy edge</span>
+    <span><i class="lg lg-out"></i>Flipping out (next round)</span>
+    <span><i class="lg lg-in"></i>Flipped in (prev round)</span>
+    <span><i class="lg-dot lg-apex"></i>p₀ right apex</span>
+    <span><i class="lg-dot lg-split"></i>p₁₃ left splitter</span>
+  </div>
+
+  <div class="wv-status-panel">
+    <div class="wv-status-header">
+      <strong data-round-title>State T₀ of T₈ - Initial triangulation</strong>
+      <span class="wv-step-meta" data-round-meta>32 edges · 18/18 happy present · next: F₀ (4 flips)</span>
+    </div>
+    <p class="wv-note" data-round-note>{roundNotes[0]}</p>
+
+    <div class="wv-broken-row">
+      <span class="wv-broken-label">4 broken interior happy edges:</span>
+      <div class="wv-broken-pills" data-broken-pills>
+        {brokenHappy.map(([a, b]) => {
+          const breaksNow = f0OutSet.has(edgeKey(a, b));
+          return (
+            <span class={`wv-hbadge ${breaksNow ? 'is-breaking' : 'is-present'}`}>
+              ({a},{b}) {breaksNow ? '· breaks in F₀' : '· present'}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+
+    <div class="wv-flips-box" data-flips-box>
+      <div class="wv-flips-title" data-flips-title>Next parallel round F₀ (4 simultaneous unit flips):</div>
+      <div class="wv-flips-list" data-flips-list>
+        {freeFlips[0].map(([u, v, x, y]) => {
+          const isHappyBreak = happySet.has(edgeKey(u, v));
+          return (
+            <code class={isHappyBreak ? 'flip-chip is-happy-flip' : 'flip-chip'}>
+              ({u},{v}) → ({x},{y}){isHappyBreak ? ' ★' : ''}
+            </code>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" data-witness-json set:html={JSON.stringify(viewerData)} />
+</div>
+
+<style>
+  .witness-widget {
+    margin: 1.4rem 0 1.75rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    font-family: var(--font-sans);
+  }
+
+  .wv-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 0.9rem;
+    padding: 0.72rem 0.9rem;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .wv-nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .wv-btn {
+    appearance: none;
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.32rem 0.65rem;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .wv-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--ink-secondary);
+  }
+
+  .wv-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .wv-btn-primary {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+
+  .wv-btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .wv-round-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .wv-pill {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.22rem 0.48rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .wv-pill:hover {
+    background: var(--bg-hover);
+    color: var(--ink);
+  }
+
+  .wv-pill.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FAF8F5;
+    font-weight: 600;
+  }
+
+  .wv-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.05rem;
+    padding: 0.55rem 0.9rem;
+    border-bottom: 1px solid var(--hairline);
+    font-size: 0.76rem;
+    color: var(--ink-secondary);
+    background: var(--bg-elevated);
+  }
+
+  .wv-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .wv-toggle input {
+    accent-color: var(--accent);
+    margin: 0;
+  }
+
+  .swatch {
+    display: inline-block;
+    width: 10px;
+    height: 3px;
+    border-radius: 2px;
+    margin-right: 0.3rem;
+    vertical-align: middle;
+  }
+
+  .swatch-happy { background: #2A7B45; }
+  .swatch-broken { background: #C27416; }
+  .swatch-quad { background: #C23B2B; }
+
+  .wv-canvas-wrap {
+    background: #FFFDFB;
+    padding: 0.45rem 0.65rem;
+  }
+
+  .wv-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 455px;
+  }
+
+  .witness-compact .wv-svg {
+    max-height: 390px;
+  }
+
+  .wv-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.95rem;
+    padding: 0.5rem 0.9rem;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    background: var(--bg-subtle);
+    font-size: 0.72rem;
+    color: var(--ink-secondary);
+  }
+
+  .wv-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+  }
+
+  .lg {
+    display: inline-block;
+    width: 14px;
+    height: 0;
+    border-top-width: 2.2px;
+  }
+
+  .lg-happy { border-top: 2.2px solid #2A7B45; }
+  .lg-break { border-top: 2.4px dashed #A61C5C; }
+  .lg-ghost { border-top: 2.2px dashed #C27416; }
+  .lg-out { border-top: 2.2px dashed #C23B2B; }
+  .lg-in { border-top: 2.4px solid #22559C; }
+
+  .lg-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .lg-apex { background: #6B3050; }
+  .lg-split { background: #22559C; }
+
+  .wv-status-panel {
+    padding: 0.85rem 0.95rem 0.95rem;
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+
+  .wv-status-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 0.8rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .wv-status-header strong {
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+
+  .wv-step-meta {
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    color: var(--ink-secondary);
+  }
+
+  .wv-note {
+    margin: 0 0 0.75rem;
+    color: var(--ink-secondary);
+    font-family: var(--font-serif);
+    font-size: 0.96rem;
+    line-height: 1.52;
+  }
+
+  .wv-broken-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    margin-bottom: 0.72rem;
+  }
+
+  .wv-broken-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+
+  .wv-broken-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  :global(.wv-hbadge) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    border: 1px solid var(--hairline);
+  }
+
+  :global(.wv-hbadge.is-present) {
+    background: var(--sage-bg);
+    border-color: var(--sage-border);
+    color: var(--sage-ink);
+  }
+
+  :global(.wv-hbadge.is-breaking) {
+    background: #F7E4EC;
+    border-color: #DDA8BE;
+    color: #821646;
+    font-weight: 600;
+  }
+
+  :global(.wv-hbadge.is-absent) {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: var(--warn-ink);
+    font-weight: 500;
+  }
+
+  :global(.wv-hbadge.is-restoring) {
+    background: #E4EEF9;
+    border-color: #B4CEEB;
+    color: #1D4B86;
+    font-weight: 600;
+  }
+
+  .wv-flips-box {
+    padding: 0.65rem 0.78rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-sm);
+  }
+
+  .wv-flips-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.42rem;
+  }
+
+  .wv-flips-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  :global(.flip-chip) {
+    display: inline-block;
+    padding: 0.16rem 0.46rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 3px;
+    color: var(--ink);
+  }
+
+  :global(.flip-chip.is-happy-flip) {
+    background: #F7E4EC;
+    border-color: #D59CB4;
+    color: #7A1442;
+    font-weight: 500;
+  }
+
+  :global(.flip-chip.is-happy-restore) {
+    background: #E4EEF9;
+    border-color: #AECAE8;
+    color: #1A4680;
+    font-weight: 500;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const keyOf = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
+
+    function svgEl(tag, attrs) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v !== undefined && v !== '') el.setAttribute(k, String(v));
+      }
+      return el;
+    }
+
+    document.querySelectorAll('[data-witness-root]').forEach((root) => {
+      if (root.getAttribute('data-initialized') === '1') return;
+      root.setAttribute('data-initialized', '1');
+
+      const jsonEl = root.querySelector('[data-witness-json]');
+      if (!jsonEl) return;
+      const data = JSON.parse(jsonEl.textContent || '{}');
+
+      const happySet = new Set(data.happyEdges.map(([a, b]) => keyOf(a, b)));
+      const hullSet = new Set(data.hullEdges.map(([a, b]) => keyOf(a, b)));
+      const maxStep = data.freeStates.length - 1;
+
+      let step = 0;
+      let timer = null;
+      const opts = { happy: true, broken: true, quads: true, labels: true };
+
+      const layerQuads = root.querySelector('[data-layer="quads"]');
+      const layerEdges = root.querySelector('[data-layer="edges"]');
+      const layerGhosts = root.querySelector('[data-layer="ghosts"]');
+      const layerLabels = root.querySelector('[data-layer="labels"]');
+
+      const prevBtn = root.querySelector('[data-action="prev"]');
+      const nextBtn = root.querySelector('[data-action="next"]');
+      const playBtn = root.querySelector('[data-action="play"]');
+      const pills = Array.from(root.querySelectorAll('[data-step]'));
+
+      const titleEl = root.querySelector('[data-round-title]');
+      const metaEl = root.querySelector('[data-round-meta]');
+      const noteEl = root.querySelector('[data-round-note]');
+      const brokenPillsEl = root.querySelector('[data-broken-pills]');
+      const flipsTitleEl = root.querySelector('[data-flips-title]');
+      const flipsListEl = root.querySelector('[data-flips-list]');
+
+      function render() {
+        const edges = data.freeStates[step];
+        const edgeSet = new Set(edges.map(([a, b]) => keyOf(a, b)));
+
+        const outFlips = step < maxStep ? data.freeFlips[step] : [];
+        const inFlips = step > 0 ? data.freeFlips[step - 1] : [];
+
+        const outSet = new Set(outFlips.map(([u, v]) => keyOf(u, v)));
+        const inSet = new Set(inFlips.map(([, , x, y]) => keyOf(x, y)));
+
+        // 1. Flipped quads
+        layerQuads.innerHTML = '';
+        if (opts.quads) {
+          for (const [u, v, x, y] of inFlips) {
+            const pts = [u, x, v, y].map((i) => data.svgPoints[i].join(',')).join(' ');
+            layerQuads.appendChild(
+              svgEl('polygon', { points: pts, fill: 'rgba(34, 85, 156, 0.08)' })
+            );
+          }
+          for (const [u, v, x, y] of outFlips) {
+            const pts = [u, x, v, y].map((i) => data.svgPoints[i].join(',')).join(' ');
+            layerQuads.appendChild(
+              svgEl('polygon', { points: pts, fill: 'rgba(185, 56, 44, 0.085)' })
+            );
+          }
+        }
+
+        // 2. Triangulation edges
+        layerEdges.innerHTML = '';
+        for (const [a, b] of edges) {
+          const k = keyOf(a, b);
+          const isHull = hullSet.has(k);
+          const isHappy = happySet.has(k);
+          const isOut = opts.quads && outSet.has(k);
+          const isIn = opts.quads && inSet.has(k);
+
+          let stroke = isHull ? '#564E56' : '#8E858E';
+          let width = isHull ? 1.8 : 1.3;
+          let dash = '';
+
+          if (opts.happy && isHappy) {
+            stroke = '#2A7B45';
+            width = isHull ? 2.2 : 2.1;
+          }
+          if (isIn && isOut) {
+            stroke = '#7C3E82';
+            width = 2.4;
+            dash = '6 3';
+          } else if (isOut && isHappy) {
+            stroke = '#A61C5C';
+            width = 2.7;
+            dash = '6 4';
+          } else if (isOut) {
+            stroke = '#C23B2B';
+            width = 2.2;
+            dash = '5 3.5';
+          } else if (isIn && isHappy) {
+            stroke = '#1F6B4E';
+            width = 2.8;
+          } else if (isIn) {
+            stroke = '#22559C';
+            width = 2.3;
+          }
+
+          const [x1, y1] = data.svgPoints[a];
+          const [x2, y2] = data.svgPoints[b];
+          layerEdges.appendChild(
+            svgEl('line', {
+              x1,
+              y1,
+              x2,
+              y2,
+              stroke,
+              'stroke-width': width,
+              'stroke-dasharray': dash,
+              'stroke-linecap': 'round',
+            })
+          );
+        }
+
+        // 3. Absent broken happy ghosts
+        layerGhosts.innerHTML = '';
+        let presentHappyCount = 0;
+        for (const [a, b] of data.happyEdges) {
+          if (edgeSet.has(keyOf(a, b))) {
+            presentHappyCount++;
+          } else if (opts.broken) {
+            const [x1, y1] = data.svgPoints[a];
+            const [x2, y2] = data.svgPoints[b];
+            layerGhosts.appendChild(
+              svgEl('line', {
+                x1,
+                y1,
+                x2,
+                y2,
+                stroke: '#C27416',
+                'stroke-width': 2.2,
+                'stroke-dasharray': '4 4',
+                'stroke-linecap': 'round',
+                opacity: 0.9,
+              })
+            );
+          }
+        }
+
+        // 4. Labels visibility
+        layerLabels.style.display = opts.labels ? '' : 'none';
+
+        // 5. Controls state
+        prevBtn.disabled = step === 0;
+        nextBtn.disabled = step === maxStep;
+        pills.forEach((p, idx) => {
+          p.classList.toggle('is-active', idx === step);
+          p.setAttribute('aria-selected', String(idx === step));
+        });
+
+        // 6. Status text
+        const subDigits = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈'];
+        const label =
+          step === 0
+            ? 'Initial triangulation'
+            : step === maxStep
+              ? 'Target triangulation'
+              : `Intermediate state (after F${subDigits[step - 1]})`;
+        titleEl.textContent = `State T${subDigits[step]} of T₈ - ${label}`;
+
+        const nextMeta =
+          step < maxStep
+            ? `next: F${subDigits[step]} (${outFlips.length} flips)`
+            : 'complete (33 total flips)';
+        metaEl.textContent = `${edges.length} edges · ${presentHappyCount}/18 happy present · ${nextMeta}`;
+        noteEl.textContent = data.roundNotes[step] || '';
+
+        // 7. Broken happy edges status badges
+        brokenPillsEl.innerHTML = '';
+        for (const [a, b] of data.brokenHappy) {
+          const k = keyOf(a, b);
+          const present = edgeSet.has(k);
+          const breaksNext = outSet.has(k);
+          const restoredJustNow = inSet.has(k);
+          const span = document.createElement('span');
+          let cls = 'wv-hbadge ';
+          let status = 'present';
+          if (!present) {
+            cls += 'is-absent';
+            status = 'absent';
+          } else if (breaksNext) {
+            cls += 'is-breaking';
+            status = `breaks in F${subDigits[step]}`;
+          } else if (restoredJustNow) {
+            cls += 'is-restoring';
+            status = `restored in F${subDigits[step - 1]}`;
+          } else {
+            cls += 'is-present';
+          }
+          span.className = cls;
+          span.textContent = `(${a},${b}) · ${status}`;
+          brokenPillsEl.appendChild(span);
+        }
+
+        // 8. Flips list
+        flipsListEl.innerHTML = '';
+        if (step < maxStep) {
+          flipsTitleEl.textContent = `Next parallel round F${subDigits[step]} (${outFlips.length} simultaneous unit flips):`;
+          for (const [u, v, x, y] of outFlips) {
+            const breaksHappy = happySet.has(keyOf(u, v));
+            const restoresHappy = happySet.has(keyOf(x, y));
+            const chip = document.createElement('code');
+            chip.className =
+              'flip-chip' +
+              (breaksHappy ? ' is-happy-flip' : restoresHappy ? ' is-happy-restore' : '');
+            chip.textContent = `(${u},${v}) → (${x},${y})` + (breaksHappy ? ' [breaks happy]' : restoresHappy ? ' [restores happy]' : '');
+            flipsListEl.appendChild(chip);
+          }
+        } else {
+          flipsTitleEl.textContent = `Final round F₇ completed (${inFlips.length} simultaneous unit flips into T₈):`;
+          for (const [u, v, x, y] of inFlips) {
+            const restoresHappy = happySet.has(keyOf(x, y));
+            const chip = document.createElement('code');
+            chip.className = 'flip-chip' + (restoresHappy ? ' is-happy-restore' : '');
+            chip.textContent = `(${u},${v}) → (${x},${y})` + (restoresHappy ? ' [restores happy]' : '');
+            flipsListEl.appendChild(chip);
+          }
+        }
+      }
+
+      function stopPlay() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+        playBtn.textContent = '▶ Play';
+      }
+
+      prevBtn.addEventListener('click', () => {
+        stopPlay();
+        if (step > 0) {
+          step--;
+          render();
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        stopPlay();
+        if (step < maxStep) {
+          step++;
+          render();
+        }
+      });
+
+      playBtn.addEventListener('click', () => {
+        if (timer) {
+          stopPlay();
+        } else {
+          if (step === maxStep) step = 0;
+          render();
+          playBtn.textContent = '❚❚ Pause';
+          timer = setInterval(() => {
+            if (step < maxStep) {
+              step++;
+              render();
+            } else {
+              stopPlay();
+            }
+          }, 1250);
+        }
+      });
+
+      pills.forEach((p, idx) => {
+        p.addEventListener('click', () => {
+          stopPlay();
+          step = idx;
+          render();
+        });
+      });
+
+      root.querySelectorAll('[data-toggle]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const name = cb.getAttribute('data-toggle');
+          if (name && name in opts) {
+            opts[name] = cb.checked;
+            render();
+          }
+        });
+      });
+
+      render();
+    });
+  })();
+</script>

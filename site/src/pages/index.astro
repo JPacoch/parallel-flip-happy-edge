@@ -1,0 +1,230 @@
+---
+import MonographLayout from '../layouts/MonographLayout.astro';
+import WitnessViewer from '../components/WitnessViewer.astro';
+import { m, dm } from '../lib/math';
+import { AUTHOR, GIT, REPO_URL, ghBlob } from '../lib/repo';
+
+const toc = [
+  { id: 'result', text: 'Result', level: 2 as const },
+  { id: 'interactive-preview', text: 'Interactive 14-point witness', level: 2 as const },
+  { id: 'evidence', text: 'Evidence & independent checks', level: 2 as const },
+  { id: 'reproduce', text: 'Reproduce locally', level: 2 as const },
+  { id: 'status', text: 'Verification & publication status', level: 2 as const },
+];
+---
+
+<MonographLayout
+  title="Overview"
+  heroTitle="Disproof of the Parallel-Flip Happy Edge Conjecture for Planar Triangulations"
+  heroSubtitle="Conjecture 3 of da Fonseca, Feschet, and Gerard (SoCG 2026) is false in general position-with a Lean 4 kernel-certified 14-point witness and an infinite Ω(n)-gap Half-Zipper family-while holding unconditionally in convex position and for all distances ℓ ≤ 5."
+  toc={toc}
+>
+  <p class="lead">
+    In their 1st-place SoCG 2026 paper on the CG:SHOP 2026 Challenge, Guilherme D. da Fonseca,
+    Fabien Feschet, and Yan Gerard asked whether every pair of planar triangulations{' '}
+    <span set:html={m('T_0, T_1')} /> of a finite point set{' '}
+    <span set:html={m('S \\subset \\mathbb{R}^2')} /> in general position admits a shortest
+    parallel flip sequence preserving every shared (<em>happy</em>) edge{' '}
+    <span set:html={m('e \\in T_0 \\cap T_1')} /> (<strong>Conjecture 3</strong>,{' '}
+    <a href="https://arxiv.org/abs/2603.21293" target="_blank" rel="noopener noreferrer">
+      arXiv:2603.21293
+    </a>
+    ). We resolve this conjecture completely across both convex and general position.
+  </p>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-value">8 &lt; 9</div>
+      <div class="stat-label">
+        Minimized 14-point witness (<span set:html={m('d_p^{\\mathrm{free}} = 8 < 9 = d_p^{\\mathrm{happy}}')} />)
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">Ω(n) / 4/3</div>
+      <div class="stat-label">
+        Half-Zipper linear gap &amp; <span set:html={m('\\liminf \\ge 4/3')} /> ratio (1 broken edge)
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">ℓ ≤ 5</div>
+      <div class="stat-label">
+        Proved positive threshold in general position (plus all convex sets)
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">0 sorry</div>
+      <div class="stat-label">
+        Lean 4 <code>v4.30.0</code> kernel proof (837 RUP steps, standard axioms only)
+      </div>
+    </div>
+  </div>
+
+  <h2 id="result">Result</h2>
+
+  <p>
+    Our resolution splits cleanly into four theorems (detailed in the{' '}
+    <a href="/proof">Proof &amp; Half-Zipper</a> exposition and the full{' '}
+    <a href="/paper.pdf" target="_blank" rel="noopener noreferrer">manuscript PDF</a>):
+  </p>
+
+  <ol>
+    <li>
+      <strong>Convex position (Theorem 1 - positive):</strong> For every finite point set{' '}
+      <span set:html={m('S')} /> in strictly convex position,{' '}
+      <span set:html={m('d_p^{\\mathrm{happy}}(T_0, T_1) = d_p^{\\mathrm{free}}(T_0, T_1)')} />{' '}
+      unconditionally via Sleator–Tarjan–Thurston edge contraction preserving triangle-disjointness
+      (<a href="/notes/convex-position">proof note</a>).
+    </li>
+    <li>
+      <strong>Short parallel distances (Theorem 2 - positive):</strong> In general position,
+      Conjecture 3 holds unconditionally whenever{' '}
+      <span set:html={m('d_p^{\\mathrm{free}}(T_0, T_1) \\le 5')} />, proved via an exhaustive
+      Crossing-Sleeve Calculus (<a href="/notes/ell5-bound">proof note</a>). Any counterexample
+      must therefore be strictly non-convex, satisfy{' '}
+      <span set:html={m('d_p^{\\mathrm{free}} \\ge 6')} />, and break an essential happy edge for at
+      least five consecutive intermediate states.
+    </li>
+    <li>
+      <strong>Infinite Half-Zipper family (Theorem 3 - unbounded disproof):</strong> For every{' '}
+      <span set:html={m('k \\ge 6')} />, our explicit <em>Double-Concave-Fan Half-Zipper</em> on{' '}
+      <span set:html={m('n = 2k + 4')} /> points in general position breaks{' '}
+      <strong>only a single interior happy edge</strong> and achieves
+      <div set:html={dm('d_p^{\\mathrm{free}}(k) \\le \\lceil 3k/2 \\rceil + 2 \\;\\;<\\;\\; 2k = d_p^{\\mathrm{happy}}(k),')} />
+      giving an unbounded linear separation{' '}
+      <span set:html={m('d_p^{\\mathrm{happy}} - d_p^{\\mathrm{free}} \\ge \\lfloor k/2 \\rfloor - 2 = \\Omega(n)')} />{' '}
+      and asymptotic ratio{' '}
+      <span set:html={m('\\liminf_{k \\to \\infty} d_p^{\\mathrm{happy}} / d_p^{\\mathrm{free}} \\ge 4/3')} />,
+      with exact equality verified computationally via PySAT for <span set:html={m('k = 5,\\dots,10')} />{' '}
+      (<a href="/proof#scaling">scaling table</a>).
+    </li>
+    <li>
+      <strong>Minimized 14-point integer witness (Theorem 4 - Lean 4 kernel-certified):</strong>{' '}
+      Compressing the Half-Zipper yields a minimized 14-point integer counterexample in{' '}
+      <span set:html={m('[0, 90] \\times [0, 82]')} /> with{' '}
+      <span set:html={m('d_p^{\\mathrm{free}}(T_0, T_8) = 8 < 9 = d_p^{\\mathrm{happy}}(T_0, T_8)')} />{' '}
+      (global minimality for <span set:html={m('n \\le 13')} /> and{' '}
+      <span set:html={m('\\ell \\in \\{6, 7\\}')} /> remains open). Inspect every round on the{' '}
+      <a href="/witness">14-point witness page</a> or audit the formal theorem on{' '}
+      <a href="/lean">Lean 4 status</a>.
+    </li>
+  </ol>
+
+  <h2 id="interactive-preview">Interactive 14-point witness</h2>
+
+  <p>
+    Step through the exact 8-round parallel flip path{' '}
+    <span set:html={m('T_0 \\xrightarrow{F_0} T_1 \\xrightarrow{F_1} \\dots \\xrightarrow{F_7} T_8')} />{' '}
+    (33 simultaneous unit flips) directly below. Notice how breaking the interior happy edge{' '}
+    <code>(1,6)</code> in round <code>F₀</code> inserts the splitter diagonal <code>(0,13)</code>,
+    letting vertex <code>p₁₃</code> peel both concave chains simultaneously before cutting the
+    corridor along <code>(4,9)</code> in round <code>F₃</code>. For the complete coordinate table,
+    static multi-panel figure, and downloadable artifacts, visit{' '}
+    <a href="/witness">the full witness page</a>.
+  </p>
+
+  <WitnessViewer id="home-witness-preview" compact={true} />
+
+  <h2 id="evidence">Evidence &amp; independent checks</h2>
+
+  <p>
+    Every claim in this work is backed by independent software stacks and machine-checkable
+    certificates-see <a href="/verification">Verification &amp; Repro</a> and{' '}
+    <a href="/lean">Lean 4 status</a> for complete details:
+  </p>
+
+  <ul>
+    <li>
+      <strong>Lean 4 kernel formalization (<code>v4.30.0</code>, Mathlib-free):</strong>{' '}
+      Proves{' '}
+      <a href={ghBlob('lean-cert/ParallelHappyEdge/Counterexample.lean')} target="_blank" rel="noopener noreferrer">
+        <code>parallel_happy_edge_conjecture_false</code>
+      </a>{' '}
+      inside Lean's kernel via <code>decide</code> (upper bound) and a binary-trie pure-RUP verifier{' '}
+      (<code>decide +kernel</code>, 893 core clauses, 837 RUP steps) with zero <code>sorry</code>,
+      zero <code>native_decide</code>, and only{' '}
+      <code>[propext, Classical.choice, Quot.sound]</code>.
+    </li>
+    <li>
+      <strong>Bit-identical CNF &amp; CaDiCaL 3.1.0 LRAT:</strong>{' '}
+      Lean's{' '}
+      <a href={ghBlob('lean-cert/ParallelHappyEdge/Soundness.lean')} target="_blank" rel="noopener noreferrer">
+        <code>Soundness.certCNF</code>
+      </a>{' '}
+      matches Rust's <code>export-cert</code> across all 48,251 DIMACS lines (5,027 variables,
+      48,250 clauses, 0-byte diff). CaDiCaL 3.1.0 proves UNSAT with{' '}
+      <strong>0 decisions and 1 conflict</strong> (pure unit propagation), trimmed and verified by{' '}
+      <code>lrat-trim</code>.
+    </li>
+    <li>
+      <strong>Three independent solvers:</strong>{' '}
+      Exact 64-bit integer Rust verifier (<code>rust-hunter</code>), completely separate Python
+      exact-integer + PySAT verifier (<code>py-lab/verify_independent.py</code>), and Lean 4
+      all confirm <span set:html={m('d_p^{\\mathrm{free}} = 8 < 9 = d_p^{\\mathrm{happy}}')} />.
+    </li>
+    <li>
+      <strong>Exhaustive empirical context:</strong>{' '}
+      Prior to the ESHC theoretical breakthrough (<a href="/notes/eshc-degree-pumping">memo</a>),
+      our 14-thread Rust bitset BFS exhaustively checked{' '}
+      <strong>5.15 × 10<sup>9</sup> unordered</strong> (10.31 × 10<sup>9</sup> ordered)
+      triangulation pairs across 48 tight non-convex point sets (<span set:html={m('n = 10..14')} />,
+      including 44.23M exact pairs at <span set:html={m('d \\in \\{6,7,8,9\\}')} />), explaining why
+      Conjecture 3 survived CG:SHOP 2026 empirical testing.
+    </li>
+  </ul>
+
+  <h2 id="reproduce">Reproduce locally</h2>
+
+  <p>
+    On any Linux/macOS machine with Rust, Python 3.11+ (<code>uv</code>), a C++ compiler, and
+    Lean 4 (<code>elan</code>), one command compiles the pinned CaDiCaL 3.1.0 and{' '}
+    <code>lrat-trim</code> binaries and executes all three verification pillars (Rust + LRAT,
+    independent Python/PySAT, and Lean 4 kernel build + axiom check):
+  </p>
+
+  <div class="cmd-block">
+    <button
+      type="button"
+      class="copy-btn"
+      data-copy={`git clone ${REPO_URL}.git\ncd parallel-flip-happy-edge\n./reproduce.sh --build-tools`}
+    >
+      Copy
+    </button>
+    <pre><code>git clone {REPO_URL}.git
+cd parallel-flip-happy-edge
+./reproduce.sh --build-tools</code></pre>
+  </div>
+
+  <p>
+    See <a href="/verification">Verification &amp; Repro</a> for fast mode (<code>--fast</code>,
+    ~5s), individual manual commands, and pinned solver commit SHAs.
+  </p>
+
+  <h2 id="status">Verification &amp; publication status</h2>
+
+  <div class="callout">
+    <div class="callout-title">Provenance, Manuscript &amp; AI-Assisted Workflow Disclosure</div>
+    <p>
+      <strong>Author:</strong>{' '}
+      <a href={AUTHOR.website} target="_blank" rel="noopener noreferrer">{AUTHOR.name}</a>{' '}
+      ({AUTHOR.affiliation}, ORCID{' '}
+      <a href={AUTHOR.orcidUrl} target="_blank" rel="noopener noreferrer">
+        <code>{AUTHOR.orcid}</code>
+      </a>
+      ) · <strong>Release:</strong> November 27, 2026 ·{' '}
+      <a href="/paper.pdf" target="_blank" rel="noopener noreferrer">Download preprint PDF</a> ·{' '}
+      <a href={ghBlob('paper/main.tex')} target="_blank" rel="noopener noreferrer">LaTeX source</a> ·{' '}
+      <a href={GIT.commitUrl} target="_blank" rel="noopener noreferrer">
+        Pinned commit <code>{GIT.shortSha}</code>
+      </a>.
+    </p>
+    <p>
+      The search pipeline, geometric analysis and manuscript drafting in
+      this project were carried out in an AI-assisted workflow with{' '}
+      <strong>Gemini 4 Neon</strong>. Crucially, the mathematical validity of the disproof does not
+      rely on trusting any AI system or search heuristic: Theorems 1–3 are self-contained geometric
+      proofs, and the minimized 14-point counterexample (Theorem 4) is mechanically kernel-checked
+      in Lean 4 (<code>v4.30.0</code>, standard axioms only) and cross-verified by three independent
+      implementations.
+    </p>
+  </div>
+</MonographLayout>

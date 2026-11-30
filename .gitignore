@@ -71,3 +71,12 @@ paper/*.fdb_latexmk
 paper/*.synctex.gz
 paper/figures/*.png
 paper/arxiv_submission.tar.gz
+
+# ==============================================================================
+# Research website (Astro + Bun in site/)
+# Keep site/bun.lock, site/src/, site/public/, site/package.json, configs tracked.
+# ==============================================================================
+site/node_modules/
+site/dist/
+site/.astro/
+

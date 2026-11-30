@@ -1,0 +1,365 @@
+---
+import MonographLayout from '../layouts/MonographLayout.astro';
+import scaling from '../data/scaling.json';
+import { m, dm } from '../lib/math';
+import { ghBlob } from '../lib/repo';
+
+const toc = [
+  { id: 'overview-table', text: 'Summary of Theorems 1–4', level: 2 as const },
+  { id: 'positive-regimes', text: 'Positive regimes (Thms. 1 & 2)', level: 2 as const },
+  { id: 'half-zipper', text: 'The Half-Zipper family (Thm. 3)', level: 2 as const },
+  { id: 'mechanism-figure', text: 'Half-Zipper mechanism (k = 6)', level: 2 as const },
+  { id: 'scaling', text: 'Verified scaling table (k = 5..10)', level: 2 as const },
+  { id: 'minimal-witness', text: 'Compression to 14 points (Thm. 4)', level: 2 as const },
+  { id: 'open-problems', text: 'Open problems', level: 2 as const },
+];
+---
+
+<MonographLayout
+  title="Proof & Half-Zipper"
+  heroTitle="Proof Structure & the Half-Zipper Family"
+  heroSubtitle="Why classic sequential counterexamples collapse under parallel flips, how Double-Concave-Fan Half-Zippers achieve an Ω(n) linear gap and ≥ 4/3 ratio by breaking a single happy edge, and the sharp positive thresholds below which Conjecture 3 holds."
+  toc={toc}
+>
+  <p class="lead">
+    Every triangulation <span set:html={m('T')} /> of an <span set:html={m('n')} />-point set{' '}
+    <span set:html={m('S \\subset \\mathbb{R}^2')} /> in general position with{' '}
+    <span set:html={m('h')} /> convex hull vertices has <span set:html={m('3n - 3 - h')} /> edges
+    and <span set:html={m('2n - 2 - h')} /> empty triangles. A parallel flip round{' '}
+    <span set:html={m('T \\xrightarrow{F} T\'')} /> simultaneously flips any set{' '}
+    <span set:html={m('F')} /> of interior diagonals whose empty strictly convex quadrilaterals are
+    pairwise <em>triangle-disjoint</em>. Complete proofs appear in{' '}
+    <a href="/paper.pdf" target="_blank" rel="noopener noreferrer"><code>paper/main.pdf</code></a>{' '}
+    (<a href={ghBlob('paper/main.tex')} target="_blank" rel="noopener noreferrer">LaTeX source</a>).
+  </p>
+
+  <h2 id="overview-table">Summary of Theorems 1–4</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Theorem</th>
+          <th>Regime</th>
+          <th>Result</th>
+          <th>Method &amp; Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Theorem 1</strong></td>
+          <td>Strictly convex position (all <span set:html={m('n, \\ell')} />)</td>
+          <td><span set:html={m('d_p^{\\mathrm{happy}} = d_p^{\\mathrm{free}}')} /> (True)</td>
+          <td>STT edge contraction (<a href="/notes/convex-position">note</a>)</td>
+        </tr>
+        <tr>
+          <td><strong>Theorem 2</strong></td>
+          <td>General position, <span set:html={m('d_p^{\\mathrm{free}} \\le 5')} /></td>
+          <td><span set:html={m('d_p^{\\mathrm{happy}} = d_p^{\\mathrm{free}}')} /> (True)</td>
+          <td>Crossing-Sleeve Calculus (<a href="/notes/ell5-bound">note</a>)</td>
+        </tr>
+        <tr>
+          <td><strong>Theorem 3</strong></td>
+          <td>General position, <span set:html={m('n = 2k+4,\\; k \\ge 6')} /></td>
+          <td>
+            <span set:html={m('d_p^{\\mathrm{free}} \\le \\lceil 3k/2 \\rceil + 2 < 2k = d_p^{\\mathrm{happy}}')} />{' '}
+            (False)
+          </td>
+          <td>Half-Zipper family, 1 broken edge (<a href="#half-zipper">below</a>)</td>
+        </tr>
+        <tr>
+          <td><strong>Theorem 4</strong></td>
+          <td>Minimized witness, <span set:html={m('n = 14,\\; h = 7')} /></td>
+          <td><span set:html={m('d_p^{\\mathrm{free}} = 8 < 9 = d_p^{\\mathrm{happy}}')} /> (False)</td>
+          <td>Lean 4 kernel proof (<a href="/witness">witness</a>, <a href="/lean">Lean</a>)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="positive-regimes">Positive regimes (Theorems 1 &amp; 2)</h2>
+
+  <div class="theorem-box">
+    <div class="theorem-label">Theorem 1 - Convex Position</div>
+    <p>
+      Let <span set:html={m('S \\subset \\mathbb{R}^2')} /> be a finite point set in strictly convex
+      position. For any two triangulations <span set:html={m('T_0, T_1')} /> of{' '}
+      <span set:html={m('S')} />,{' '}
+      <span set:html={m('d_p^{\\mathrm{free}}(T_0, T_1) = d_p^{\\mathrm{happy}}(T_0, T_1)')} />.
+    </p>
+  </div>
+
+  <p>
+    Given any happy diagonal <span set:html={m('h = uv \\in T_0 \\cap T_1')} /> splitting the convex
+    polygon <span set:html={m('P = \\operatorname{conv}(S)')} /> into{' '}
+    <span set:html={m('P_L')} /> and <span set:html={m('P_R')} />, the Sleator–Tarjan–Thurston
+    contraction maps <span set:html={m('\\pi_L, \\pi_R')} /> induce a bijection on non-degenerate
+    triangles. Consequently, pairwise triangle-disjoint flips in <span set:html={m('F_t')} />{' '}
+    project to pairwise triangle-disjoint flips in <span set:html={m('P_L')} /> and{' '}
+    <span set:html={m('P_R')} />, which execute concurrently across <span set:html={m('uv')} />{' '}
+    without ever breaking <span set:html={m('uv')} /> or any previously preserved happy edge.
+  </p>
+
+  <p>
+    In general position, this contraction fails precisely when a convex quadrilateral{' '}
+    <span set:html={m('(a,c,d,b)')} /> with <span set:html={m('b \\in P_R')} /> projects to a
+    non-convex quadrilateral <span set:html={m('(a,c,d,u)')} /> in <span set:html={m('P_L')} />{' '}
+    due to a reflex vertex <span set:html={m('c')} />.
+  </p>
+
+  <div class="theorem-box">
+    <div class="theorem-label">Theorem 2 - Short Parallel Distance (ℓ ≤ 5)</div>
+    <p>
+      Let <span set:html={m('S \\subset \\mathbb{R}^2')} /> be any finite point set in general
+      position. If <span set:html={m('d_p^{\\mathrm{free}}(T_0, T_1) \\le 5')} />, then{' '}
+      <span set:html={m('d_p^{\\mathrm{happy}}(T_0, T_1) = d_p^{\\mathrm{free}}(T_0, T_1)')} />.
+    </p>
+  </div>
+
+  <p>
+    The proof tracks the crossing count{' '}
+    <span set:html={m('\\chi_t = \\chi(uv, T_t)')} /> of a broken happy edge{' '}
+    <span set:html={m('uv')} />. Every parallel flip touching the{' '}
+    <span set:html={m('\\chi_t + 1')} /> sleeve triangles decomposes into triangle-disjoint
+    end/fan collapses (<span set:html={m('d_{\\mathrm{drop}}')} />), zig-zag swaps (
+    <span set:html={m('d_{\\mathrm{swap}}')} />), and boundary entries (
+    <span set:html={m('b')} />), obeying the exact Crossing-Sleeve Calculus:
+  </p>
+
+  <div set:html={dm('2(d_{\\mathrm{drop}} + d_{\\mathrm{swap}}) + b \\le \\chi_t + 1, \\qquad \\chi_{t+1} = \\chi_t - d_{\\mathrm{drop}} + b.')} />
+
+  <p>
+    For <span set:html={m('\\ell \\le 5')} />, after eliminating length-2 cancellations, all nine
+    profiles <span set:html={m('(\\chi_2, \\chi_3) \\in \\{1,2,3\\}^2')} /> admit explicit local
+    repairs preserving <span set:html={m('uv')} /> (stress-tested with 0 failures on 169 PySAT-forced
+    paths; see the <a href="/notes/ell5-bound">ℓ ≤ 5 analysis note</a>). At{' '}
+    <span set:html={m('\\ell = 6')} />, <span set:html={m('\\chi_3 \\ge 4')} /> becomes possible
+    for the first time.
+  </p>
+
+  <h2 id="half-zipper">The Half-Zipper infinite family (Theorem 3)</h2>
+
+  <p>
+    Classic sequential counterexamples such as the Hurtado–Noy–Urrutia double-chain lose their
+    quadratic-vs-linear separation under parallel flips: the <span set:html={m('(m-1)^2')} />{' '}
+    sequential flips inside the channel execute along anti-diagonals in just{' '}
+    <span set:html={m('2m - 3')} /> parallel rounds, tying a single-vertex bypass. To beat the
+    happy-preserving optimum in parallel, breaking a happy edge must simultaneously{' '}
+    <strong>double the fan-peeling rate</strong> (from 1 to 2 edges/round) and{' '}
+    <strong>split the corridor into two independent parallel halves</strong>.
+  </p>
+
+  <div class="theorem-box">
+    <div class="theorem-label">Theorem 3 - Double-Concave-Fan Half-Zipper Family</div>
+    <p>
+      For every integer <span set:html={m('k \\ge 6')} />, there exists a point set{' '}
+      <span set:html={m('S_k \\subset \\mathbb{R}^2')} /> of <span set:html={m('n = 2k + 4')} />{' '}
+      points in general position and triangulations <span set:html={m('T_0, T_1')} /> of{' '}
+      <span set:html={m('S_k')} /> such that
+    </p>
+    <div set:html={dm('d_p^{\\mathrm{happy}}(T_0, T_1) = 2k \\qquad\\text{and}\\qquad d_p^{\\mathrm{free}}(T_0, T_1) \\le \\lceil 3k/2 \\rceil + 2,')} />
+    <p>
+      achieved by breaking only a <strong>single</strong> interior happy edge{' '}
+      <span set:html={m('h = u_0 \\ell_0')} />. Hence
+    </p>
+    <div set:html={dm('d_p^{\\mathrm{happy}} - d_p^{\\mathrm{free}} \\ge \\lfloor k/2 \\rfloor - 2 = \\Omega(n), \\qquad \\liminf_{k \\to \\infty} \\frac{d_p^{\\mathrm{happy}}}{d_p^{\\mathrm{free}}} \\ge \\frac{4}{3}.')} />
+  </div>
+
+  <h3>Geometry and four-phase parallel schedule</h3>
+
+  <p>
+    Place two opposing concave parabolic chains{' '}
+    <span set:html={m('u_i = (i,\\; 3k^2 + i^2)')} /> and{' '}
+    <span set:html={m('\\ell_i = (i,\\; -(3k^2 + i^2))')} /> (<span set:html={m('0 \\le i \\le k')} />)
+    facing a right pivot <span set:html={m('a = (k+1, 0)')} /> with a left splitter{' '}
+    <span set:html={m('b = (-1, 0)')} /> across <span set:html={m('h = u_0 \\ell_0')} /> (all
+    convexity determinants are strictly positive, so an arbitrarily small integer perturbation places{' '}
+    <span set:html={m('S_k')} /> in strict general position). Inside the corridor polygon{' '}
+    <span set:html={m('P_{\\mathrm{cor}}')} />, <span set:html={m('T_0')} /> is the double fan of{' '}
+    <span set:html={m('2k')} /> interior diagonals from <span set:html={m('a')} />, while{' '}
+    <span set:html={m('T_1')} /> seals <span set:html={m('a')} /> behind{' '}
+    <span set:html={m('u_k \\ell_k')} /> and fills the corridor with the alternating zig-zag{' '}
+    <span set:html={m('u_1\\ell_0, u_1\\ell_1, \\dots, u_k\\ell_k')} />.
+  </p>
+
+  <ul>
+    <li>
+      <strong>Why <span set:html={m('d_p^{\\mathrm{happy}}(k) = 2k')} />:</strong> Because every
+      interior chain vertex <span set:html={m('u_1,\\dots,u_{k-1}')} /> and{' '}
+      <span set:html={m('\\ell_1,\\dots,\\ell_{k-1}')} /> is strictly reflex in{' '}
+      <span set:html={m('P_{\\mathrm{cor}}')} />, locking the corridor boundary (including{' '}
+      <span set:html={m('h = u_0\\ell_0')} />) ensures that <span set:html={m('a')} />'s fan meets
+      at a unique bridge triangle <span set:html={m('\\triangle(a, u_i, \\ell_j)')} />. Only{' '}
+      <span set:html={m('a u_i')} /> and <span set:html={m('a \\ell_j')} /> are flippable, and they{' '}
+      <em>share that same bridge triangle</em>-so triangle-disjointness limits{' '}
+      <span set:html={m('\\deg_{\\mathrm{int}}(a)')} /> to decrease by at most 1 per round,
+      forcing <span set:html={m('d_p^{\\mathrm{happy}} = 2k')} />.
+    </li>
+    <li>
+      <strong>Why <span set:html={m('d_p^{\\mathrm{free}}(k) \\le \\lceil 3k/2 \\rceil + 2')} />:</strong>{' '}
+      Let <span set:html={m('m = \\lfloor k/2 \\rfloor')} />:
+      <ol>
+        <li>
+          <em>Phase 1 (Round 0 - Split, 1 round):</em> Break{' '}
+          <span set:html={m('u_0\\ell_0 \\to ab')} />, splitting the bridge triangle into two
+          disjoint triangles <span set:html={m('\\triangle(a, u_0, b)')} /> and{' '}
+          <span set:html={m('\\triangle(a, b, \\ell_0)')} />.
+        </li>
+        <li>
+          <em>Phase 2 (Rounds <span set:html={m('1..m')} /> - Double-sided peel, <span set:html={m('m')} /> rounds):</em>{' '}
+          Simultaneously flip <span set:html={m('a u_{i-1} \\to b u_i')} /> above{' '}
+          <span set:html={m('ab')} /> and <span set:html={m('a \\ell_{i-1} \\to b \\ell_i')} />{' '}
+          below <span set:html={m('ab')} /> at 2 diagonals/round.
+        </li>
+        <li>
+          <em>Phase 3 (Round <span set:html={m('m+1')} /> - Halfway cut, 1 round):</em>{' '}
+          Flip <span set:html={m('ab \\to u_m\\ell_m')} />, partitioning the corridor into two
+          interior-disjoint pockets <span set:html={m('P_L')} /> (containing{' '}
+          <span set:html={m('2m')} /> diagonals from <span set:html={m('b')} />) and{' '}
+          <span set:html={m('P_R')} /> (containing <span set:html={m('2(k-m)')} /> diagonals from{' '}
+          <span set:html={m('a')} />).
+        </li>
+        <li>
+          <em>Phase 4 (Next <span set:html={m('2(k-m)')} /> rounds - Concurrent clearing):</em>{' '}
+          Clear <span set:html={m('P_L')} /> right-to-left (restoring{' '}
+          <span set:html={m('u_0\\ell_0')} /> in <span set:html={m('2m')} /> rounds) and{' '}
+          <span set:html={m('P_R')} /> left-to-right (in <span set:html={m('2(k-m)')} /> rounds)
+          in parallel.
+        </li>
+      </ol>
+      Total rounds:{' '}
+      <span set:html={m('1 + m + 1 + 2(k - m) = 2k - \\lfloor k/2 \\rfloor + 2 = \\lceil 3k/2 \\rceil + 2')} />.
+    </li>
+  </ul>
+
+  <h2 id="mechanism-figure">Half-Zipper mechanism (k = 6, n = 16)</h2>
+
+  <figure class="figure-frame">
+    <img
+      src="/figures/witness_zipper_clean_k6_steps.svg"
+      alt="Step-by-step parallel flip sequence for the clean k=6 Half-Zipper witness (n=16, d_free=11 < 12=d_happy)"
+      loading="lazy"
+    />
+    <figcaption class="figure-caption">
+      <strong>Figure 1.</strong> Clean single-broken-edge Half-Zipper instance for{' '}
+      <span set:html={m('k = 6')} /> (<span set:html={m('n = 16, h = 6')} />,{' '}
+      <a href={ghBlob('artifacts/witness_zipper_clean_k6_n16.json')} target="_blank" rel="noopener noreferrer">
+        <code>witness_zipper_clean_k6_n16.json</code>
+      </a>
+      ) achieving <span set:html={m('d_p^{\\mathrm{free}} = 11 < 12 = d_p^{\\mathrm{happy}}')} />.
+      Only the single interior happy edge <span set:html={m('u_0\\ell_0')} /> is ever broken.
+    </figcaption>
+  </figure>
+
+  <h2 id="scaling">Verified scaling table (k = 5..10)</h2>
+
+  <p>
+    Theorem 3 proves the exact lower bound <span set:html={m('d_p^{\\mathrm{happy}}(k) = 2k')} />{' '}
+    and the upper bound{' '}
+    <span set:html={m('d_p^{\\mathrm{free}}(k) \\le \\lceil 3k/2 \\rceil + 2')} /> for all{' '}
+    <span set:html={m('k \\ge 6')} />. In addition, our independent Python/PySAT probe (
+    <a href={ghBlob('py-lab/zipper_scaling_probe.py')} target="_blank" rel="noopener noreferrer">
+      <code>py-lab/zipper_scaling_probe.py</code>
+    </a>
+    ,{' '}
+    <a href={ghBlob('artifacts/zipper_scaling_table.json')} target="_blank" rel="noopener noreferrer">
+      <code>artifacts/zipper_scaling_table.json</code>
+    </a>
+    ) confirms <strong>exact equality</strong>{' '}
+    <span set:html={m('d_p^{\\mathrm{free}}(k) = \\lceil 3k/2 \\rceil + 2')} /> (proving UNSAT at
+    depth <span set:html={m('d_p^{\\mathrm{free}} - 1')} /> and at happy depth{' '}
+    <span set:html={m('2k - 1')} />) on exact integer general-position instances for every{' '}
+    <span set:html={m('k = 5, \\dots, 10')} />:
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="num"><span set:html={m('k')} /></th>
+          <th class="num"><span set:html={m('n = 2k+4')} /></th>
+          <th class="num"><span set:html={m('h')} /></th>
+          <th class="num"><span set:html={m('m = \\lfloor k/2 \\rfloor')} /></th>
+          <th class="num">Int. happy</th>
+          <th class="num"><span set:html={m('d_p^{\\mathrm{free}}')} /></th>
+          <th class="num"><span set:html={m('d_p^{\\mathrm{happy}}')} /></th>
+          <th class="num">Gap <span set:html={m('\\Delta')} /></th>
+          <th>Artifact</th>
+        </tr>
+      </thead>
+      <tbody>
+        {scaling.map((row) => {
+          const artifact =
+            row.k === 6
+              ? 'artifacts/witness_zipper_clean_k6_n16.json'
+              : row.k === 8
+                ? 'artifacts/witness_zipper_clean_k8_n20.json'
+                : null;
+          return (
+            <tr>
+              <td class="num"><code>{row.k}</code></td>
+              <td class="num">{row.n}</td>
+              <td class="num">{row.h}</td>
+              <td class="num">{row.m}</td>
+              <td class="num">{row.interior_happy}</td>
+              <td class="num"><strong>{row.d_free}</strong></td>
+              <td class="num"><strong>{row.d_happy}</strong></td>
+              <td class="num">{row.gap > 0 ? `+${row.gap}` : '0'}</td>
+              <td>
+                {artifact ? (
+                  <a href={ghBlob(artifact)} target="_blank" rel="noopener noreferrer">
+                    <code>{artifact.split('/').pop()}</code>
+                  </a>
+                ) : row.k === 5 ? (
+                  <em>sharp threshold</em>
+                ) : (
+                  '-'
+                )}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="minimal-witness">Compression to the minimized 14-point witness (Theorem 4)</h2>
+
+  <p>
+    Starting from the clean <span set:html={m('k = 6')} /> Half-Zipper (<span set:html={m('n = 16, \\ell^* = 11')} />),
+    greedy vertex pruning, target-prefix shortening, and orientation-preserving integer snapping
+    compressed the instance to a <strong>minimized 14-point counterexample</strong> on{' '}
+    <span set:html={m('[0, 90] \\times [0, 82]')} /> with{' '}
+    <span set:html={m('d_p^{\\mathrm{free}}(T_0, T_8) = 8 < 9 = d_p^{\\mathrm{happy}}(T_0, T_8)')} />.
+    Allowing three auxiliary interior happy edges to collaborate with the primary zipper edge{' '}
+    <code>(1,6)</code> saves three full rounds over the clean <span set:html={m('k = 6')} />{' '}
+    construction. See <a href="/witness">the interactive 14-point witness page</a> for the full
+    round-by-round breakdown and <a href="/lean">Lean 4 status</a> for its kernel certification.
+  </p>
+
+  <h2 id="open-problems">Open problems</h2>
+
+  <ol>
+    <li>
+      <strong>Minimum <span set:html={m('n')} /> and <span set:html={m('\\ell^*')} />:</strong>{' '}
+      Theorem 2 proves <span set:html={m('d_p^{\\mathrm{free}} \\ge 6')} /> for every counterexample,
+      while Theorem 4 achieves <span set:html={m('d_p^{\\mathrm{free}} = 8')} /> on{' '}
+      <span set:html={m('n = 14')} /> points. Does a counterexample exist for{' '}
+      <span set:html={m('n \\le 13')} /> or <span set:html={m('d_p^{\\mathrm{free}} \\in \\{6, 7\\}')} />?
+    </li>
+    <li>
+      <strong>Supremum of <span set:html={m('d_p^{\\mathrm{happy}} / d_p^{\\mathrm{free}}')} />:</strong>{' '}
+      Theorem 3 proves <span set:html={m('\\sup (d_p^{\\mathrm{happy}} / d_p^{\\mathrm{free}}) \\ge 4/3')} />{' '}
+      using one splitter vertex <span set:html={m('b')} />. Can hierarchical or multi-splitter
+      constructions push the ratio strictly above <span set:html={m('4/3')} />-or make it unbounded
+      in <span set:html={m('n')} />?
+    </li>
+    <li>
+      <strong>Exact solver pruning criteria:</strong>{' '}
+      Theorems 1 and 2 certify that happy-edge locking is provably sound on convex point sets and
+      on local subproblems of depth <span set:html={m('\\le 5')} />. Identifying broader geometric
+      classes (e.g., bounded reflex depth or single-shell sets) where Conjecture 3 holds could yield
+      provably exact pruning rules for CG:SHOP-scale parallel reconfiguration solvers.
+    </li>
+  </ol>
+</MonographLayout>

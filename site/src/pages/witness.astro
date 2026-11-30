@@ -1,0 +1,200 @@
+---
+import MonographLayout from '../layouts/MonographLayout.astro';
+import WitnessViewer from '../components/WitnessViewer.astro';
+import witness from '../data/witness.json';
+import { m } from '../lib/math';
+import { ghBlob } from '../lib/repo';
+
+const points = witness.points as [number, number][];
+const freeFlips = witness.free_flips as [number, number, number, number][][];
+const happySet = new Set(
+  (witness.happy_edges as [number, number][]).map(([a, b]) => (a < b ? `${a}-${b}` : `${b}-${a}`)),
+);
+const hullVertices = new Set([13, 6, 12, 0, 5, 2, 1]);
+
+const vertexRoles: string[] = [
+  'Right fan apex (hull; 10 interior fan diagonals in T₀)',
+  'Upper chain start (hull; endpoint of primary broken happy edge (1,6))',
+  'Upper chain vertex (hull; endpoint of broken happy edge (2,3))',
+  'Upper chain reflex vertex (interior)',
+  'Upper chain reflex vertex (interior)',
+  'Upper chain end (hull)',
+  'Lower chain start (hull; endpoint of primary broken happy edge (1,6))',
+  'Lower chain reflex vertex (interior; endpoint of broken (7,8))',
+  'Lower chain reflex vertex (interior; endpoint of broken (7,8))',
+  'Lower chain reflex vertex (interior; endpoint of broken (9,11))',
+  'Lower chain reflex vertex (interior)',
+  'Lower chain reflex vertex (interior; endpoint of broken (9,11))',
+  'Lower chain end (hull)',
+  'Left splitter vertex (hull; sweeps corridor after (1,6) → (0,13))',
+];
+
+const toc = [
+  { id: 'interactive-stepper', text: 'Interactive stepper (T₀ → T₈)', level: 2 as const },
+  { id: 'round-schedule', text: 'Complete 8-round flip schedule', level: 2 as const },
+  { id: 'coordinates', text: '14-point integer coordinates', level: 2 as const },
+  { id: 'overview-figure', text: 'Static multi-panel figure', level: 2 as const },
+  { id: 'artifacts', text: 'Direct witness & certificate files', level: 2 as const },
+];
+---
+
+<MonographLayout
+  title="14-point witness"
+  heroTitle="The Minimized 14-Point Counterexample"
+  heroSubtitle="Exact integer coordinates in [0, 90] × [0, 82] realizing d_p^free(T₀, T₈) = 8 < 9 = d_p^happy(T₀, T₈) with 364/364 strictly non-collinear triples, 18 happy edges (11 interior), and a Lean 4 kernel-certified proof."
+  toc={toc}
+>
+  <p class="lead">
+    The witness <code>witness_minimized_n14_ell8</code> compresses the Half-Zipper mechanism onto{' '}
+    <span set:html={m('n = 14')} /> integer points (<span set:html={m('h = 7')} /> convex hull
+    vertices, <span set:html={m('32')} /> edges per triangulation). Four interior happy edges-
+    <code>(1,6)</code>, <code>(2,3)</code>, <code>(7,8)</code>, and <code>(9,11)</code>-are
+    temporarily broken for 7, 6, 5, and 5 consecutive rounds respectively, in exact agreement with
+    Theorem 2 (<span set:html={m('\\ell \\le 5')} /> requires at least 5 absent states for any
+    essential break). Global minimality for <span set:html={m('n \\le 13')} /> remains open.
+  </p>
+
+  <h2 id="interactive-stepper">Interactive stepper (T₀ → T₈)</h2>
+
+  <p>
+    Use <strong>Prev / Next</strong>, <strong>Play / Pause</strong>, or click any round pill{' '}
+    <code>T₀</code>–<code>T₈</code> to inspect the triangulation, active flipped quadrilaterals,
+    and live presence of all four broken interior happy edges.
+  </p>
+
+  <WitnessViewer id="main-witness-viewer" />
+
+  <h2 id="round-schedule">Complete 8-round flip schedule</h2>
+
+  <p>
+    The unconstrained path executes <strong>33 unit flips</strong> across 8 parallel rounds with
+    per-round counts <code>[4, 5, 4, 3, 3, 3, 5, 6]</code>. Every round is pairwise
+    triangle-disjoint and every flipped quadrilateral is strictly convex and empty of all other
+    points of <span set:html={m('S_{14}')} />. Bold entries mark the four broken interior happy
+    edges when they break or re-form:
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Round</th>
+          <th class="num"><span set:html={m('|F_t|')} /></th>
+          <th>Simultaneous unit flips <span set:html={m('(u,v) \\to (x,y)')} /></th>
+        </tr>
+      </thead>
+      <tbody>
+        {freeFlips.map((round, rIdx) => (
+          <tr>
+            <td><code>F{rIdx}</code></td>
+            <td class="num">{round.length}</td>
+            <td>
+              {round.map(([u, v, x, y], fIdx) => {
+                const kOut = u < v ? `${u}-${v}` : `${v}-${u}`;
+                const kIn = x < y ? `${x}-${y}` : `${y}-${x}`;
+                const isHappyOut = happySet.has(kOut);
+                const isHappyIn = happySet.has(kIn);
+                const text = `(${u},${v})→(${x},${y})`;
+                return (
+                  <>
+                    {fIdx > 0 && ', '}
+                    {isHappyOut || isHappyIn ? (
+                      <strong><code>{text}</code></strong>
+                    ) : (
+                      <code>{text}</code>
+                    )}
+                  </>
+                );
+              })}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="coordinates">14-point integer coordinates</h2>
+
+  <p>
+    All <span set:html={m('\\binom{14}{3} = 364')} /> vertex triples satisfy{' '}
+    <span set:html={m('\\operatorname{orient2d}(p_i, p_j, p_k) \\ne 0')} /> in exact integer
+    arithmetic. The convex hull in counterclockwise order is{' '}
+    <code>(p₁₃, p₆, p₁₂, p₀, p₅, p₂, p₁)</code> (<span set:html={m('h = 7')} />).
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Vertex</th>
+          <th class="num"><span set:html={m('x')} /></th>
+          <th class="num"><span set:html={m('y')} /></th>
+          <th>Position</th>
+          <th>Structural role in <span set:html={m('S_{14}')} /></th>
+        </tr>
+      </thead>
+      <tbody>
+        {points.map(([x, y], idx) => (
+          <tr>
+            <td><code>p{idx}</code></td>
+            <td class="num"><code>{x}</code></td>
+            <td class="num"><code>{y}</code></td>
+            <td>{hullVertices.has(idx) ? 'Hull' : 'Interior'}</td>
+            <td>{vertexRoles[idx]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="overview-figure">Static multi-panel figure</h2>
+
+  <figure class="figure-frame">
+    <img
+      src="/figures/witness_minimized_steps.svg"
+      alt="All nine triangulations T0 through T8 of the minimized 14-point counterexample"
+      loading="lazy"
+    />
+    <figcaption class="figure-caption">
+      <strong>Figure 2.</strong> Publication overview of all nine states{' '}
+      <span set:html={m('T_0, \\dots, T_8')} /> generated directly from{' '}
+      <a href={ghBlob('artifacts/witness_minimized.json')} target="_blank" rel="noopener noreferrer">
+        <code>artifacts/witness_minimized.json</code>
+      </a>{' '}
+      (<code>artifacts/witness_minimized_steps.svg</code>).
+    </figcaption>
+  </figure>
+
+  <h2 id="artifacts">Direct witness &amp; certificate files</h2>
+
+  <ul>
+    <li>
+      <a href={ghBlob('artifacts/witness_minimized.json')} target="_blank" rel="noopener noreferrer">
+        <code>artifacts/witness_minimized.json</code>
+      </a>{' '}
+      - Complete coordinates, <span set:html={m('T_0, T_8')} />, all 9 states, all 8 parallel flip
+      rounds, and Rust SAT telemetry.
+    </li>
+    <li>
+      <a href={ghBlob('artifacts/witness_minimized_cert.cnf')} target="_blank" rel="noopener noreferrer">
+        <code>artifacts/witness_minimized_cert.cnf</code>
+      </a>{' '}
+      - Minimal certification DIMACS CNF (5,027 vars, 48,250 clauses, 614,479 bytes; 0-byte diff vs.
+      Lean 4 <code>Soundness.certCNF</code>).
+    </li>
+    <li>
+      <a href={ghBlob('lean-cert/certs/witness_minimized_trimmed.lrat')} target="_blank" rel="noopener noreferrer">
+        <code>lean-cert/certs/witness_minimized_trimmed.lrat</code>
+      </a>{' '}
+      - Trimmed ASCII pure-RUP LRAT proof (893 UNSAT-core clauses, 837 RUP steps) replayed directly
+      inside Lean 4's kernel.
+    </li>
+    <li>
+      <a href={ghBlob('lean-cert/ParallelHappyEdge/Counterexample.lean')} target="_blank" rel="noopener noreferrer">
+        <code>lean-cert/ParallelHappyEdge/Counterexample.lean</code>
+      </a>{' '}
+      - Formal Lean 4 instantiation and proof of{' '}
+      <code>parallel_happy_edge_conjecture_false</code>.
+    </li>
+  </ul>
+</MonographLayout>

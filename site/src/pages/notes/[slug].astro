@@ -1,0 +1,36 @@
+---
+import MonographLayout from '../../layouts/MonographLayout.astro';
+import { NOTES, renderNoteBySlug } from '../../lib/notes';
+import { GIT, ghBlob } from '../../lib/repo';
+
+export async function getStaticPaths() {
+  return NOTES.map((note) => ({
+    params: { slug: note.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const rendered = await renderNoteBySlug(slug!);
+const { meta, html, headings } = rendered;
+const sourceUrl = ghBlob(meta.sourcePath);
+---
+
+<MonographLayout
+  title={meta.navTitle}
+  heroTitle={meta.pageTitle}
+  heroSubtitle={meta.subtitle}
+  breadcrumb={`Supporting Note · ${meta.category}`}
+  toc={headings}
+>
+  <div class="note-source-banner">
+    <span>
+      <strong>Source memo:</strong> <code>{meta.sourcePath}</code> (rendered from pinned commit{' '}
+      <code>{GIT.shortSha}</code>)
+    </span>
+    <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
+      View raw Markdown on GitHub ↗
+    </a>
+  </div>
+
+  <article class="note-prose" set:html={html} />
+</MonographLayout>
