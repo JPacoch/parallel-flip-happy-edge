@@ -394,10 +394,12 @@ const toc = [
     </li>
     <li>
       <strong>Exact solver pruning criteria:</strong>{' '}
-      Theorems 1 and 2 certify that happy-edge locking is provably sound on convex point sets and
-      on local subproblems of depth <span set:html={m('\\le 5')} />. Identifying broader geometric
-      classes (e.g., bounded reflex depth or single-shell sets) where Conjecture 3 holds could yield
-      provably exact pruning rules for CG:SHOP-scale parallel reconfiguration solvers.
+      Theorems 1 and 2 certify that happy-edge locking is provably exact on convex-position
+      instances and on instances or local subproblems of parallel flip distance{' '}
+      <span set:html={m('\\le 5')} />, whereas at distance <span set:html={m('\\ge 6')} /> it
+      serves as an upper-bound heuristic rather than an exact reduction. Identifying broader
+      geometric classes (e.g., bounded reflex depth or single-shell sets) where Conjecture 3 holds
+      could yield provably exact pruning rules for CG:SHOP-scale parallel reconfiguration solvers.
     </li>
   </ol>
 </MonographLayout>

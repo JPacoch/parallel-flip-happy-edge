@@ -59,7 +59,7 @@ Exact equality ($d_p^{\text{free}}(k) = \lceil 3k/2 \rceil + 2$ and $d_p^{\text{
 
 ## Lean 4 Kernel Certification
 
-In [`lean-cert/ParallelHappyEdge/Counterexample.lean`](lean-cert/ParallelHappyEdge/Counterexample.lean), we prove the formalized statement in Lean 4 (`v4.30.0`, Mathlib-free, depending on [`LRATCatcher`](https://github.com/leansolving/lrat-catcher), with zero `sorry`, zero `native_decide`, and zero custom axioms):
+In [`lean-cert/ParallelHappyEdge/Counterexample.lean`](lean-cert/ParallelHappyEdge/Counterexample.lean), we prove the formalized statement in a Mathlib-free Lean 4 (`v4.30.0`) development with a pinned [`LRATCatcher`](https://github.com/leansolving/lrat-catcher) dependency (zero `sorry`, zero `native_decide`, zero custom axioms):
 
 ```lean
 theorem parallel_happy_edge_conjecture_false :
